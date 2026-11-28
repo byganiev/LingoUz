@@ -573,7 +573,7 @@ export default function Header({
 
                   {/* 3 Vertical Action Cards (Matches Screenshot 9158) */}
                   <div className="space-y-2.5">
-                    {/* +1 Heart Practice */}
+                    {/* +1 Heart Practice ("Xatolarni mashq qilish (+1 Yurak)") */}
                     <button
                       type="button"
                       onClick={() => {
@@ -581,20 +581,25 @@ export default function Header({
                         setOpenDrawer(null);
                         if (onStartPracticeHeart) onStartPracticeHeart();
                       }}
-                      className="btn-tactile btn-surface w-full px-4 py-3.5 rounded-2xl flex items-center justify-between"
+                      className="btn-tactile btn-surface w-full px-4 py-3.5 rounded-2xl flex items-center justify-between gap-2"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="relative">
+                      <div className="flex items-center gap-3 text-left">
+                        <div className="relative shrink-0">
                           <Heart className="w-6 h-6 text-[#ff4b4b] fill-[#ff4b4b]" />
                           <span className="absolute -top-1 -right-2 text-[10px] font-black text-[#ff4b4b]">
                             +1
                           </span>
                         </div>
-                        <span className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-200">
-                          {t('+1 Heart (Yurak ishlash)', script)}
-                        </span>
+                        <div>
+                          <span className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-200 block">
+                            {t('Xatolarni mashq qilish (+1 Yurak)', script)}
+                          </span>
+                          <span className="text-[11px] font-bold text-slate-400 block">
+                            {t('+1 yurak va +10 XP tiklash', script)}
+                          </span>
+                        </div>
                       </div>
-                      <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#1cb0f6]">
+                      <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#1cb0f6] shrink-0">
                         {t('PRACTICE', script)}
                       </span>
                     </button>

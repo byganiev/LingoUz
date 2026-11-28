@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   Check,
   CheckCircle2,
@@ -197,15 +198,19 @@ export default function LessonModal({
   unit,
   course,
   script = 'lat',
+  mode = 'lesson',
   hearts,
   isSuper,
   streak = 1,
   streakFreezeOwned = false,
   onLoseHeart,
+  onRecordMistake,
+  onStartPracticeHeart,
   onEquipFreeStreakFreeze,
   onCompleteLesson,
   onClose,
 }) {
+  const isPracticeMode = mode === 'practice' || Boolean(lesson?.isPractice);
   const [queue, setQueue] = useState(() => [...(lesson?.challenges || [])]);
   const [currentIndex, setCurrentIndex] = useState(0);
   // 'answering' | 'correct' | 'wrong' | 'mic_off' | 'victory'
@@ -253,6 +258,15 @@ export default function LessonModal({
   const pendingRetriesCount = queue
     .slice(currentIndex)
     .filter((item) => String(item.id).includes('-retry-')).length;
+
+  // Reset queue if lesson switches (e.g. launching Practice to Refill Hearts from inside a lesson)
+  useEffect(() => {
+    setQueue([...(lesson?.challenges || [])]);
+    setCurrentIndex(0);
+    setStatus('answering');
+    setComboStreak(0);
+    setRecycledCount(0);
+  }, [lesson?.id, mode]);
 
   useEffect(() => {
     if (!currentChallenge) return;
@@ -355,6 +369,9 @@ export default function LessonModal({
   }
 
   const enqueueCurrentForRetry = () => {
+    if (onRecordMistake && currentChallenge) {
+      onRecordMistake(currentChallenge);
+    }
     setQueue((prev) => {
       const nextQueue = recycleMistakeChallenge(prev, currentIndex);
       if (nextQueue.length > prev.length) {
@@ -409,7 +426,7 @@ export default function LessonModal({
         setWrongPairFlash(true);
         setSherikMood('sad');
         setComboStreak(0);
-        if (!isSuper) {
+        if (!isSuper && !isPracticeMode) {
           onLoseHeart();
         }
 
@@ -463,7 +480,7 @@ export default function LessonModal({
           setStatus('wrong');
           setSherikMood('sad');
           setComboStreak(0);
-          if (!isSuper) {
+          if (!isSuper && !isPracticeMode) {
             onLoseHeart();
           }
           setLastMistake({
@@ -537,7 +554,7 @@ export default function LessonModal({
       setStatus('wrong');
       setSherikMood('sad');
       setComboStreak(0);
-      if (!isSuper) {
+      if (!isSuper && !isPracticeMode) {
         onLoseHeart();
       }
       const expectedFormatted =
@@ -669,16 +686,58 @@ export default function LessonModal({
             <X className="w-6 h-6" />
           </button>
 
-          {/* Glossy Chunky iOS Progress Bar */}
-          <div className="flex-1 h-4 ios-progress-track">
-            <div
+          {/* Glossy Chunky iOS Progress Bar with Spring Width & Combo Streak Glow */}
+          <div
+            className={`flex-1 h-4 ios-progress-track transition-shadow duration-300 ${
+              comboStreak >= 5
+                ? 'ring-2 ring-[#ffc800]/80 shadow-[0_0_16px_rgba(255,200,0,0.65)]'
+                : comboStreak >= 3
+                ? 'ring-2 ring-[#58cc02]/70 shadow-[0_0_12px_rgba(88,204,2,0.5)]'
+                : ''
+            }`}
+          >
+            <motion.div
               className="h-full ios-progress-fill"
-              style={{
+              initial={false}
+              animate={{
                 width: `${Math.max(8, progressPercent)}%`,
-                backgroundColor: isRetryChallenge ? '#ffc800' : '#58cc02',
+                scaleY: comboStreak >= 3 ? [1, 1.15, 1] : 1,
+              }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+              style={{
+                backgroundColor:
+                  comboStreak >= 5
+                    ? '#ffc800'
+                    : isRetryChallenge
+                    ? '#ffc800'
+                    : '#58cc02',
               }}
             />
           </div>
+
+          {comboStreak >= 3 && (
+            <motion.div
+              key={`combo-${comboStreak}`}
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+              className={`px-2.5 py-1 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 ${
+                comboStreak >= 5
+                  ? 'bg-[#ffc800] text-amber-950 shadow-sm'
+                  : 'bg-[#d7ffb8] dark:bg-emerald-500/20 text-[#2b5900] dark:text-[#d7ffb8]'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5 fill-current" />
+              <span>{comboStreak}x COMBO</span>
+            </motion.div>
+          )}
+
+          {isPracticeMode && (
+            <div className="px-2.5 py-1 rounded-xl bg-[#ddf4ff] dark:bg-sky-500/20 text-[#1899d6] dark:text-sky-300 text-xs font-black whitespace-nowrap flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 text-[#ff4b4b] fill-[#ff4b4b]" />
+              <span>{t('+1 Yurak mashqi', script)}</span>
+            </div>
+          )}
 
           {pendingRetriesCount > 0 && (
             <div className="animate-pop flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-glass-rose text-xs font-extrabold whitespace-nowrap">
@@ -718,7 +777,9 @@ export default function LessonModal({
               </div>
 
               <h2 className="text-3xl font-black text-slate-800 dark:text-white">
-                {t('Lesson complete! (Dars yakunlandi!)', script)}
+                {isPracticeMode
+                  ? t('Mashq yakunlandi! +1 Yurak tiklandi!', script)
+                  : t('Lesson complete! (Dars yakunlandi!)', script)}
               </h2>
 
               {/* Yellow Header LESSON XP Card (Exact match to 9135) */}
@@ -728,9 +789,16 @@ export default function LessonModal({
                 </div>
                 <div className="bg-white dark:bg-[#1b2b32] py-4 flex items-center justify-center gap-2 text-2xl font-black text-[#ffc800] tabular-nums">
                   <Zap className="w-6 h-6 fill-[#ffc800] text-[#ffc800]" />
-                  <span>{talliedXp}</span>
+                  <span>+{talliedXp} XP</span>
                 </div>
               </div>
+
+              {isPracticeMode && (
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#ffdfe0] dark:bg-rose-950/70 text-[#ff4b4b] text-sm font-black">
+                  <Heart className="w-5 h-5 fill-[#ff4b4b] text-[#ff4b4b]" />
+                  <span>{t('+1 Yurak va +10 XP qoʻshildi!', script)}</span>
+                </div>
+              )}
             </div>
           )}
 
@@ -866,9 +934,18 @@ export default function LessonModal({
         </div>
       ) : (
         /* ===================================================================
-           ACTIVE CHALLENGE STAGE (9125, 9126, 9129, 9131, 9133, 9145)
+           ACTIVE CHALLENGE STAGE WITH SPRING MOTION TRANSITION
            =================================================================== */
-        <div className="max-w-2xl w-full mx-auto px-4 sm:px-6 py-3 flex-1 flex flex-col justify-center space-y-5">
+        <div className="max-w-2xl w-full mx-auto px-4 sm:px-6 py-3 flex-1 flex flex-col justify-center overflow-x-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${currentChallenge.id}-${currentIndex}`}
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+              className="space-y-5 w-full"
+            >
           {isRetryChallenge && (
             <div
               role="status"
@@ -1062,86 +1139,95 @@ export default function LessonModal({
             )}
 
           {/* =================================================================
-              LINED SENTENCE TRAY & GHOST WORD BANK (9126, 9129, 9131, 9132)
+              LINED SENTENCE TRAY & GHOST WORD BANK WITH SHARED LAYOUTGROUP GLIDE
              ================================================================= */}
           {(currentChallenge.type === 'translate_to_target' ||
             currentChallenge.type === 'translate_to_source' ||
             currentChallenge.type === 'listen_and_tap') && (
-            <div className="space-y-5">
-              {/* 2-Line Notebook Answer Tray */}
-              <div
-                aria-label={t('Tanlangan javob satri', script)}
-                className={`min-h-[86px] py-3 px-2 border-y-2 border-[#e5e5e5] dark:border-[#37464f] ${
-                  status === 'wrong' ? 'animate-shake' : ''
-                } flex flex-wrap items-center gap-2`}
-              >
-                {selectedSlotIds.map((slotId, tokenIdx) => {
-                  const token = ghostBank.find((item) => item.id === slotId);
-                  if (!token) return null;
-                  const diffItem = answerTokenDiffs?.[tokenIdx];
-                  const isWrongWord = status === 'wrong' && diffItem && !diffItem.isCorrect;
+            <LayoutGroup id={`word-bank-${currentChallenge.id}-${currentIndex}`}>
+              <div className="space-y-5">
+                {/* 2-Line Notebook Answer Tray */}
+                <div
+                  aria-label={t('Tanlangan javob satri', script)}
+                  className={`min-h-[86px] py-3 px-2 border-y-2 border-[#e5e5e5] dark:border-[#37464f] ${
+                    status === 'wrong' ? 'animate-shake' : ''
+                  } flex flex-wrap items-center gap-2`}
+                >
+                  {selectedSlotIds.map((slotId, tokenIdx) => {
+                    const token = ghostBank.find((item) => item.id === slotId);
+                    if (!token) return null;
+                    const diffItem = answerTokenDiffs?.[tokenIdx];
+                    const isWrongWord =
+                      status === 'wrong' && diffItem && !diffItem.isCorrect;
 
-                  return (
-                    <button
-                      key={token.id}
-                      type="button"
-                      disabled={status !== 'answering'}
-                      onClick={() => handleReturnAnswerToken(token.id)}
-                      className={`btn-tactile px-4 py-2.5 rounded-2xl text-sm font-extrabold animate-pop flex items-center gap-1.5 ${
-                        isWrongWord ? 'btn-rose line-through' : 'btn-surface'
-                      }`}
-                    >
-                      <span>{token.word}</span>
-                      {isWrongWord && <XCircle className="w-3.5 h-3.5 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
+                    return (
+                      <motion.button
+                        key={token.id}
+                        layoutId={`word-tile-${token.id}`}
+                        layout
+                        transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                        type="button"
+                        disabled={status !== 'answering'}
+                        onClick={() => handleReturnAnswerToken(token.id)}
+                        className={`btn-tactile px-4 py-2.5 rounded-2xl text-sm font-extrabold flex items-center gap-1.5 ${
+                          isWrongWord ? 'btn-rose line-through' : 'btn-surface'
+                        }`}
+                      >
+                        <span>{token.word}</span>
+                        {isWrongWord && <XCircle className="w-3.5 h-3.5 shrink-0" />}
+                      </motion.button>
+                    );
+                  })}
+                </div>
 
-              {/* Duolingo Ghost Slots Word Bank */}
-              <div
-                aria-label={t("So'zlar banki", script)}
-                className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
-              >
-                {ghostBank.map((token) =>
-                  token.taken ? (
-                    <div
-                      key={token.id}
-                      aria-hidden="true"
-                      className="px-4 py-2.5 rounded-2xl bg-[#e5e5e5] dark:bg-[#37464f] border-2 border-[#e5e5e5] dark:border-[#37464f] text-transparent select-none text-sm font-extrabold"
-                    >
-                      {token.word}
-                    </div>
-                  ) : (
+                {/* Duolingo Ghost Slots Word Bank */}
+                <div
+                  aria-label={t("So'zlar banki", script)}
+                  className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+                >
+                  {ghostBank.map((token) =>
+                    token.taken ? (
+                      <div
+                        key={`ghost-${token.id}`}
+                        aria-hidden="true"
+                        className="px-4 py-2.5 rounded-2xl bg-[#e5e5e5] dark:bg-[#37464f] border-2 border-[#e5e5e5] dark:border-[#37464f] text-transparent select-none text-sm font-extrabold"
+                      >
+                        {token.word}
+                      </div>
+                    ) : (
+                      <motion.button
+                        key={token.id}
+                        layoutId={`word-tile-${token.id}`}
+                        layout
+                        transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                        type="button"
+                        disabled={status !== 'answering'}
+                        onClick={() => handleSelectBankToken(token)}
+                        className="btn-tactile btn-surface px-4 py-2.5 rounded-2xl text-sm font-extrabold"
+                      >
+                        {token.word}
+                      </motion.button>
+                    )
+                  )}
+                </div>
+
+                {/* "CAN'T LISTEN NOW" Skip Link on Listening Challenges (Matches 9131 & 9132) */}
+                {currentChallenge.type === 'listen_and_tap' && status === 'answering' && (
+                  <div className="pt-2 text-center">
                     <button
-                      key={token.id}
                       type="button"
-                      disabled={status !== 'answering'}
-                      onClick={() => handleSelectBankToken(token)}
-                      className="btn-tactile btn-surface px-4 py-2.5 rounded-2xl text-sm font-extrabold"
+                      onClick={() => {
+                        playTokenTap();
+                        setStatus('correct');
+                      }}
+                      className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-400 hover:text-slate-600"
                     >
-                      {token.word}
+                      {t("CAN'T LISTEN NOW (HOZIR ESHITA OLMAYMAN)", script)}
                     </button>
-                  )
+                  </div>
                 )}
               </div>
-
-              {/* "CAN'T LISTEN NOW" Skip Link on Listening Challenges (Matches 9131 & 9132) */}
-              {currentChallenge.type === 'listen_and_tap' && status === 'answering' && (
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playTokenTap();
-                      setStatus('correct');
-                    }}
-                    className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-400 hover:text-slate-600"
-                  >
-                    {t("CAN'T LISTEN NOW (HOZIR ESHITA OLMAYMAN)", script)}
-                  </button>
-                </div>
-              )}
-            </div>
+            </LayoutGroup>
           )}
 
           {/* =================================================================
@@ -1300,23 +1386,35 @@ export default function LessonModal({
               )}
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       )}
 
       {/* =====================================================================
-          BOTTOM ACTION & PEDAGOGICAL FEEDBACK SHEET (9128, 9134)
+          BOTTOM ACTION & SPRING SLIDE-UP PEDAGOGICAL FEEDBACK SHEET (9128, 9134)
          ===================================================================== */}
       {status !== 'victory' && (
-        <div
-          className={`border-t-2 transition-colors ${
-            status === 'correct' || status === 'mic_off'
-              ? 'bg-[#d7ffb8] dark:bg-emerald-950/90 border-[#58cc02] text-[#2b5900] dark:text-[#d7ffb8]'
-              : status === 'wrong'
-              ? 'bg-[#ffdfe0] dark:bg-rose-950/90 border-[#ff4b4b] text-[#881313] dark:text-rose-100'
-              : 'bg-white dark:bg-[#131f24] border-[#e5e5e5] dark:border-[#37464f]'
-          } px-4 sm:px-6 py-4 sm:py-5`}
-        >
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={status}
+            initial={
+              status === 'answering'
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 48 }
+            }
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            className={`border-t-2 transition-colors ${
+              status === 'correct' || status === 'mic_off'
+                ? 'bg-[#d7ffb8] dark:bg-emerald-950/90 border-[#58cc02] text-[#2b5900] dark:text-[#d7ffb8]'
+                : status === 'wrong'
+                ? 'bg-[#ffdfe0] dark:bg-rose-950/90 border-[#ff4b4b] text-[#881313] dark:text-rose-100'
+                : 'bg-white dark:bg-[#131f24] border-[#e5e5e5] dark:border-[#37464f]'
+            } px-4 sm:px-6 py-4 sm:py-5`}
+          >
+            <div className="max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {status === 'answering' ? (
               <>
                 <button
@@ -1411,7 +1509,7 @@ export default function LessonModal({
                   </div>
                   <div>
                     <h4 className="text-base sm:text-lg font-black">
-                      {t('Excellent! (Barakalla!)', script)}
+                      {t("To'g'ri! · Excellent! (Barakalla!)", script)}
                     </h4>
                     {currentChallenge.explanation && (
                       <p className="text-xs font-bold opacity-90 mt-0.5">
@@ -1436,7 +1534,7 @@ export default function LessonModal({
                   </div>
                   <div className="space-y-1 min-w-0">
                     <h4 className="text-sm sm:text-base font-black">
-                      {t("Correct solution (To'g'ri javob):", script)}{' '}
+                      {t("Xato · Correct solution (To'g'ri javob):", script)}{' '}
                       <span className="underline">
                         {currentChallenge.type === 'translate_to_source'
                           ? t(currentChallenge.correctAnswer, script)
@@ -1450,17 +1548,33 @@ export default function LessonModal({
                     )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleContinue}
-                  className="btn-tactile btn-rose px-10 py-4 rounded-2xl text-sm font-extrabold uppercase tracking-wider whitespace-nowrap shrink-0"
-                >
-                  {t('GOT IT (TUSHUNARLI)', script)}
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {!isSuper && hearts <= 0 && !isPracticeMode && onStartPracticeHeart && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTokenTap();
+                        onStartPracticeHeart();
+                      }}
+                      className="btn-tactile btn-cyan px-4 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5"
+                    >
+                      <Heart className="w-4 h-4 fill-white text-white" />
+                      <span>{t('Xatolarni mashq qilish (+1 Yurak)', script)}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleContinue}
+                    className="btn-tactile btn-rose px-10 py-4 rounded-2xl text-sm font-extrabold uppercase tracking-wider whitespace-nowrap shrink-0"
+                  >
+                    {t('GOT IT (TUSHUNARLI)', script)}
+                  </button>
+                </div>
               </>
             )}
           </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {/* Non-Destructive Exit Confirmation Sheet */}

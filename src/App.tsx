@@ -3,28 +3,32 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Header from './components/Header';
 import Navigation from './components/Navigation';
 import PathView from './components/PathView';
-import LessonModal from './components/LessonModal';
-import GuidebookModal from './components/GuidebookModal';
-import StoriesView from './components/StoriesView';
-import StoryModal from './components/StoryModal';
-import AlphabetView from './components/AlphabetView';
-import LeaguesView from './components/LeaguesView';
-import QuestsView from './components/QuestsView';
-import ProfileView from './components/ProfileView';
-import NewsFeedView from './components/NewsFeedView';
-import ShopView from './components/ShopView';
-import SettingsModal from './components/SettingsModal';
-import StoreModal from './components/StoreModal';
 import LandingPage from './components/LandingPage';
 import OnboardingFlow from './components/OnboardingFlow';
 import { COURSES } from './data/courses';
 import { playTokenTap, setSoundEnabled } from './utils/audio';
+import { buildPracticeLesson, recordWeakChallenge } from './utils/engine';
+
+// Lazy-loaded heavy modals and secondary tabs for fast initial startup
+const LessonModal = lazy<React.ComponentType<any>>(() => import('./components/LessonModal'));
+const GuidebookModal = lazy<React.ComponentType<any>>(() => import('./components/GuidebookModal'));
+const StoryModal = lazy<React.ComponentType<any>>(() => import('./components/StoryModal'));
+const StoreModal = lazy<React.ComponentType<any>>(() => import('./components/StoreModal'));
+const SettingsModal = lazy<React.ComponentType<any>>(() => import('./components/SettingsModal'));
+const AlphabetView = lazy<React.ComponentType<any>>(() => import('./components/AlphabetView'));
+const StoriesView = lazy<React.ComponentType<any>>(() => import('./components/StoriesView'));
+const LeaguesView = lazy<React.ComponentType<any>>(() => import('./components/LeaguesView'));
+const QuestsView = lazy<React.ComponentType<any>>(() => import('./components/QuestsView'));
+const ProfileView = lazy<React.ComponentType<any>>(() => import('./components/ProfileView'));
+const NewsFeedView = lazy<React.ComponentType<any>>(() => import('./components/NewsFeedView'));
+const ShopView = lazy<React.ComponentType<any>>(() => import('./components/ShopView'));
 
 const STORAGE_KEY = 'lingouz_state_v1';
+const WEAK_CHALLENGES_KEY = 'weakChallenges';
 
 export default function App() {
   const [showLanding, setShowLanding] = useState(() => {
@@ -52,7 +56,7 @@ export default function App() {
   const [doubleOrNothingActive, setDoubleOrNothingActive] = useState(false);
   const [soundEnabled, setSoundState] = useState(true);
 
-  // Progress State
+  // Progress & Mistake Practice State (weakChallenges capped at last 30)
   const [totalXp, setTotalXp] = useState(510);
   const [dailyXp, setDailyXp] = useState(10);
   const [dailyGoal, setDailyGoal] = useState(20);
@@ -60,6 +64,7 @@ export default function App() {
   const [claimedChests, setClaimedChests] = useState<string[]>([]);
   const [completedStories, setCompletedStories] = useState<string[]>([]);
   const [claimedQuests, setClaimedQuests] = useState<string[]>([]);
+  const [weakChallenges, setWeakChallenges] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>({
     name: 'Jasurbek Tursunov',
     city: 'Toshkent',
@@ -68,7 +73,11 @@ export default function App() {
   });
 
   // Active Modals
-  const [activeLesson, setActiveLesson] = useState<{ node: any; unit: any } | null>(null);
+  const [activeLesson, setActiveLesson] = useState<{
+    node: any;
+    unit: any;
+    mode?: 'lesson' | 'practice';
+  } | null>(null);
   const [activeGuidebookUnit, setActiveGuidebookUnit] = useState<any | null>(null);
   const [activeStory, setActiveStory] = useState<any | null>(null);
   const [storeOpen, setStoreOpen] = useState(false);
@@ -107,7 +116,17 @@ export default function App() {
         if (Array.isArray(parsed.claimedChests)) setClaimedChests(parsed.claimedChests);
         if (Array.isArray(parsed.completedStories)) setCompletedStories(parsed.completedStories);
         if (Array.isArray(parsed.claimedQuests)) setClaimedQuests(parsed.claimedQuests);
+        if (Array.isArray(parsed.weakChallenges)) {
+          setWeakChallenges(parsed.weakChallenges.slice(0, 30));
+        }
         if (parsed.profile) setProfile(parsed.profile);
+      }
+      const rawWeak = localStorage.getItem(WEAK_CHALLENGES_KEY);
+      if (rawWeak) {
+        const parsedWeak = JSON.parse(rawWeak);
+        if (Array.isArray(parsedWeak) && parsedWeak.length > 0) {
+          setWeakChallenges(parsedWeak.slice(0, 30));
+        }
       }
     } catch {
       // ignore storage errors
@@ -117,6 +136,8 @@ export default function App() {
   // Persist state changes
   useEffect(() => {
     try {
+      const cappedWeak = weakChallenges.slice(0, 30);
+      localStorage.setItem(WEAK_CHALLENGES_KEY, JSON.stringify(cappedWeak));
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
@@ -138,6 +159,7 @@ export default function App() {
           claimedChests,
           completedStories,
           claimedQuests,
+          weakChallenges: cappedWeak,
           profile,
         })
       );
@@ -163,6 +185,7 @@ export default function App() {
     claimedChests,
     completedStories,
     claimedQuests,
+    weakChallenges,
     profile,
   ]);
 
@@ -193,14 +216,35 @@ export default function App() {
     setSoundEnabled(next);
   };
 
+  const handleRecordMistake = (missedChallenge: any) => {
+    setWeakChallenges((prev) => recordWeakChallenge(prev, missedChallenge, 30));
+  };
+
+  const handleStartPracticeHeartSession = () => {
+    const firstUnit = activeCourse.units[0];
+    const practiceLesson = buildPracticeLesson(weakChallenges, firstUnit, 5);
+    if (firstUnit && practiceLesson.challenges.length > 0) {
+      setActiveLesson({
+        node: practiceLesson,
+        unit: firstUnit,
+        mode: 'practice',
+      });
+    }
+  };
+
   const handleCompleteLesson = (lessonNode: any) => {
-    const xpGain = lessonNode?.xpReward || 10;
+    const isPracticeSession =
+      activeLesson?.mode === 'practice' || Boolean(lessonNode?.isPractice);
+    const xpGain = isPracticeSession ? 10 : lessonNode?.xpReward || 10;
     const gemGain = lessonNode?.gemReward || 10;
 
     setTotalXp((x) => x + xpGain);
     setDailyXp((x) => x + xpGain);
     setGems((g) => g + gemGain);
-    if (!completedNodes.includes(lessonNode.id)) {
+
+    if (isPracticeSession) {
+      setHearts((h) => Math.min(5, h + 1));
+    } else if (lessonNode?.id && !completedNodes.includes(lessonNode.id)) {
       setCompletedNodes((prev) => [...prev, lessonNode.id]);
     }
     setActiveLesson(null);
@@ -235,37 +279,39 @@ export default function App() {
   ].filter(Boolean).length;
 
   const storeModalElement = storeOpen ? (
-    <StoreModal
-      gems={gems}
-      hearts={hearts}
-      isSuper={isSuper}
-      activePlanId={activePlanId}
-      streakFreezeOwned={streakFreezeOwned}
-      script={script}
-      initialSelectedPlan={storeInitialPlan}
-      initialBillingCycle={storeInitialCycle}
-      transactions={transactions}
-      onRefillHearts={(cost: number) => {
-        setGems((g) => Math.max(0, g - cost));
-        setHearts(5);
-      }}
-      onBuyStreakFreeze={(cost: number) => {
-        setGems((g) => Math.max(0, g - cost));
-        setStreakFreezeOwned(true);
-      }}
-      onActivateSuper={(receipt: any) => {
-        setIsSuper(true);
-        setHearts(5);
-        if (receipt?.planId) setActivePlanId(receipt.planId);
-        if (receipt?.bonusGems) setGems((g) => g + receipt.bonusGems);
-        if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
-      }}
-      onPurchaseGems={(amount: number, receipt: any) => {
-        setGems((g) => g + amount);
-        if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
-      }}
-      onClose={() => setStoreOpen(false)}
-    />
+    <Suspense fallback={null}>
+      <StoreModal
+        gems={gems}
+        hearts={hearts}
+        isSuper={isSuper}
+        activePlanId={activePlanId}
+        streakFreezeOwned={streakFreezeOwned}
+        script={script}
+        initialSelectedPlan={storeInitialPlan}
+        initialBillingCycle={storeInitialCycle}
+        transactions={transactions}
+        onRefillHearts={(cost: number) => {
+          setGems((g) => Math.max(0, g - cost));
+          setHearts(5);
+        }}
+        onBuyStreakFreeze={(cost: number) => {
+          setGems((g) => Math.max(0, g - cost));
+          setStreakFreezeOwned(true);
+        }}
+        onActivateSuper={(receipt: any) => {
+          setIsSuper(true);
+          setHearts(5);
+          if (receipt?.planId) setActivePlanId(receipt.planId);
+          if (receipt?.bonusGems) setGems((g) => g + receipt.bonusGems);
+          if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
+        }}
+        onPurchaseGems={(amount: number, receipt: any) => {
+          setGems((g) => g + amount);
+          if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
+        }}
+        onClose={() => setStoreOpen(false)}
+      />
+    </Suspense>
   ) : null;
 
   if (showOnboarding) {
@@ -297,7 +343,6 @@ export default function App() {
             setShowLanding(false);
             setActiveTab('path');
           }}
-          onClose={() => setShowOnboarding(false)}
         />
         {storeModalElement}
       </>
@@ -358,17 +403,10 @@ export default function App() {
           const firstUnit = activeCourse.units[0];
           const firstNode = firstUnit?.nodes?.[0];
           if (firstUnit && firstNode) {
-            setActiveLesson({ node: firstNode, unit: firstUnit });
+            setActiveLesson({ node: firstNode, unit: firstUnit, mode: 'lesson' });
           }
         }}
-        onStartPracticeHeart={() => {
-          setHearts((h) => Math.min(5, h + 1));
-          const firstUnit = activeCourse.units[0];
-          const firstNode = firstUnit?.nodes?.[0];
-          if (firstUnit && firstNode) {
-            setActiveLesson({ node: firstNode, unit: firstUnit });
-          }
-        }}
+        onStartPracticeHeart={handleStartPracticeHeartSession}
         onRefillHearts={(cost: number) => {
           setGems((g) => Math.max(0, g - cost));
           setHearts(5);
@@ -392,7 +430,9 @@ export default function App() {
               script={script}
               completedNodes={completedNodes}
               claimedChests={claimedChests}
-              onStartLesson={(node: any, unit: any) => setActiveLesson({ node, unit })}
+              onStartLesson={(node: any, unit: any) =>
+                setActiveLesson({ node, unit, mode: 'lesson' })
+              }
               onClaimChest={handleClaimChest}
               onOpenGuidebook={(unit: any) => setActiveGuidebookUnit(unit)}
               onSelectTab={(tab: string) => setActiveTab(tab)}
@@ -402,139 +442,147 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'alphabet' && (
-            <AlphabetView
-              activeCourseId={activeCourseId}
-              script={script}
-              onEarnXp={(amount: number) => {
-                setTotalXp((x) => x + amount);
-                setDailyXp((x) => x + amount);
-              }}
-            />
-          )}
+          <Suspense fallback={null}>
+            {activeTab === 'alphabet' && (
+              <AlphabetView
+                activeCourseId={activeCourseId}
+                script={script}
+                onEarnXp={(amount: number) => {
+                  setTotalXp((x) => x + amount);
+                  setDailyXp((x) => x + amount);
+                }}
+              />
+            )}
 
-          {activeTab === 'stories' && (
-            <StoriesView
-              script={script}
-              completedStories={completedStories}
-              onSelectStory={(story: any) => setActiveStory(story)}
-            />
-          )}
+            {activeTab === 'stories' && (
+              <StoriesView
+                script={script}
+                completedStories={completedStories}
+                onSelectStory={(story: any) => setActiveStory(story)}
+              />
+            )}
 
-          {activeTab === 'leagues' && (
-            <LeaguesView userXp={totalXp} streak={streak} script={script} />
-          )}
+            {activeTab === 'leagues' && (
+              <LeaguesView userXp={totalXp} streak={streak} script={script} />
+            )}
 
-          {activeTab === 'news' && <NewsFeedView script={script} />}
+            {activeTab === 'news' && <NewsFeedView script={script} />}
 
-          {activeTab === 'shop' && (
-            <ShopView
-              gems={gems}
-              hearts={hearts}
-              isSuper={isSuper}
-              streakFreezeOwned={streakFreezeOwned}
-              doubleOrNothingActive={doubleOrNothingActive}
-              script={script}
-              onBuyStreakFreeze={(cost: number) => {
-                setGems((g) => Math.max(0, g - cost));
-                setStreakFreezeOwned(true);
-              }}
-              onToggleDoubleOrNothing={(cost: number) => {
-                setGems((g) => Math.max(0, g - cost));
-                setDoubleOrNothingActive(true);
-              }}
-              onRefillHearts={(cost: number) => {
-                setGems((g) => Math.max(0, g - cost));
-                setHearts(5);
-              }}
-              onOpenBillingTerminal={() => setStoreOpen(true)}
-            />
-          )}
+            {activeTab === 'shop' && (
+              <ShopView
+                gems={gems}
+                hearts={hearts}
+                isSuper={isSuper}
+                streakFreezeOwned={streakFreezeOwned}
+                doubleOrNothingActive={doubleOrNothingActive}
+                script={script}
+                onBuyStreakFreeze={(cost: number) => {
+                  setGems((g) => Math.max(0, g - cost));
+                  setStreakFreezeOwned(true);
+                }}
+                onToggleDoubleOrNothing={(cost: number) => {
+                  setGems((g) => Math.max(0, g - cost));
+                  setDoubleOrNothingActive(true);
+                }}
+                onRefillHearts={(cost: number) => {
+                  setGems((g) => Math.max(0, g - cost));
+                  setHearts(5);
+                }}
+                onOpenBillingTerminal={() => setStoreOpen(true)}
+              />
+            )}
 
-          {activeTab === 'quests' && (
-            <QuestsView
-              dailyXp={dailyXp}
-              lessonsCompletedCount={completedNodes.length}
-              storiesCompletedCount={completedStories.length}
-              claimedQuestIds={claimedQuests}
-              onClaimQuest={handleClaimQuest}
-              script={script}
-            />
-          )}
+            {activeTab === 'quests' && (
+              <QuestsView
+                dailyXp={dailyXp}
+                lessonsCompletedCount={completedNodes.length}
+                storiesCompletedCount={completedStories.length}
+                claimedQuestIds={claimedQuests}
+                onClaimQuest={handleClaimQuest}
+                script={script}
+              />
+            )}
 
-          {activeTab === 'profile' && (
-            <ProfileView
-              profile={profile}
-              onUpdateProfile={(nextProfile: any) => setProfile(nextProfile)}
-              totalXp={totalXp}
-              streak={streak}
-              gems={gems}
-              isSuper={isSuper}
-              completedNodesCount={completedNodes.length}
-              completedStoriesCount={completedStories.length}
-              script={script}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
-          )}
+            {activeTab === 'profile' && (
+              <ProfileView
+                profile={profile}
+                onUpdateProfile={(nextProfile: any) => setProfile(nextProfile)}
+                totalXp={totalXp}
+                streak={streak}
+                gems={gems}
+                isSuper={isSuper}
+                completedNodesCount={completedNodes.length}
+                completedStoriesCount={completedStories.length}
+                script={script}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
 
-      {/* Active Challenge Lesson Modal */}
-      {activeLesson && (
-        <LessonModal
-          lesson={activeLesson.node}
-          unit={activeLesson.unit}
-          course={activeCourse}
-          script={script}
-          hearts={hearts}
-          isSuper={isSuper}
-          streak={streak}
-          streakFreezeOwned={streakFreezeOwned}
-          onLoseHeart={() => setHearts((h) => Math.max(0, h - 1))}
-          onEquipFreeStreakFreeze={() => setStreakFreezeOwned(true)}
-          onCompleteLesson={handleCompleteLesson}
-          onClose={() => setActiveLesson(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {/* Active Challenge Lesson Modal */}
+        {activeLesson && (
+          <LessonModal
+            lesson={activeLesson.node}
+            unit={activeLesson.unit}
+            course={activeCourse}
+            script={script}
+            mode={activeLesson.mode || 'lesson'}
+            hearts={hearts}
+            isSuper={isSuper}
+            streak={streak}
+            streakFreezeOwned={streakFreezeOwned}
+            onLoseHeart={() => setHearts((h) => Math.max(0, h - 1))}
+            onRecordMistake={handleRecordMistake}
+            onStartPracticeHeart={handleStartPracticeHeartSession}
+            onEquipFreeStreakFreeze={() => setStreakFreezeOwned(true)}
+            onCompleteLesson={handleCompleteLesson}
+            onClose={() => setActiveLesson(null)}
+          />
+        )}
 
-      {/* Active Unit Guidebook Modal */}
-      {activeGuidebookUnit && (
-        <GuidebookModal
-          unit={activeGuidebookUnit}
-          course={activeCourse}
-          script={script}
-          onClose={() => setActiveGuidebookUnit(null)}
-        />
-      )}
+        {/* Active Unit Guidebook Modal */}
+        {activeGuidebookUnit && (
+          <GuidebookModal
+            unit={activeGuidebookUnit}
+            course={activeCourse}
+            script={script}
+            onClose={() => setActiveGuidebookUnit(null)}
+          />
+        )}
 
-      {/* Active Interactive Story Modal */}
-      {activeStory && (
-        <StoryModal
-          story={activeStory}
-          script={script}
-          onCompleteStory={handleCompleteStory}
-          onClose={() => setActiveStory(null)}
-        />
-      )}
+        {/* Active Interactive Story Modal */}
+        {activeStory && (
+          <StoryModal
+            story={activeStory}
+            script={script}
+            onCompleteStory={handleCompleteStory}
+            onClose={() => setActiveStory(null)}
+          />
+        )}
 
-      {/* Duolingo iOS Settings Modal (Matches Screenshots 9154, 9143, 9124, 9121) */}
-      {settingsOpen && (
-        <SettingsModal
-          script={script}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
-          dailyGoal={dailyGoal}
-          onChangeDailyGoal={(nextGoal: number) => setDailyGoal(nextGoal)}
-          onOpenStore={() => setStoreOpen(true)}
-          onSignOut={() => {
-            setProfile((prev: any) => ({ ...prev, isGuest: true }));
-          }}
-          onClose={() => setSettingsOpen(false)}
-        />
-      )}
+        {/* Duolingo iOS Settings Modal (Matches Screenshots 9154, 9143, 9124, 9121) */}
+        {settingsOpen && (
+          <SettingsModal
+            script={script}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            dailyGoal={dailyGoal}
+            onChangeDailyGoal={(nextGoal: number) => setDailyGoal(nextGoal)}
+            onOpenStore={() => setStoreOpen(true)}
+            onSignOut={() => {
+              setProfile((prev: any) => ({ ...prev, isGuest: true }));
+            }}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Click / Payme / Uzum Pay Store & Billing Modal */}
       {storeModalElement}
     </div>
   );
 }
+

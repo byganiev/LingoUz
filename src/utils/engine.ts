@@ -376,3 +376,69 @@ export function buildSerpentineSvgPath(
   return `M ${x1} 0 C ${x1} ${cpY1}, ${x2} ${cpY2}, ${x2} ${height}`;
 }
 
+/**
+ * Records a missed challenge in the user's `weakChallenges` history (capped at last `maxItems`, default 30).
+ * Strips `-retry-*` suffixes so repeated misses on the same item deduplicate cleanly.
+ */
+export function recordWeakChallenge<T extends { id: string }>(
+  existing: T[],
+  missed: T,
+  maxItems = 30
+): T[] {
+  if (!missed || !missed.id) return existing || [];
+  const baseId = String(missed.id).replace(/-retry-\d+$/, '');
+  const cleanMissed: T = { ...missed, id: baseId };
+  const filtered = (existing || []).filter(
+    (item) => item && String(item.id).replace(/-retry-\d+$/, '') !== baseId
+  );
+  return [cleanMissed, ...filtered].slice(0, Math.max(1, maxItems));
+}
+
+/**
+ * Builds a practice lesson node for "Xatolarni mashq qilish (+1 Yurak)" using
+ * the user's `weakChallenges` or falling back to Unit 1 review challenges.
+ */
+export function buildPracticeLesson(
+  weakChallenges: any[],
+  fallbackUnit: any,
+  maxQuestions = 5
+): {
+  id: string;
+  title: string;
+  type: string;
+  isPractice: boolean;
+  xpReward: number;
+  gemReward: number;
+  challenges: any[];
+} {
+  let pool: any[] = Array.isArray(weakChallenges) ? weakChallenges.filter(Boolean) : [];
+
+  if (pool.length === 0 && fallbackUnit && Array.isArray(fallbackUnit.nodes)) {
+    const unitChallenges: any[] = [];
+    fallbackUnit.nodes.forEach((node: any) => {
+      if (node?.type !== 'chest' && Array.isArray(node?.challenges)) {
+        node.challenges.forEach((ch: any) => {
+          if (ch) unitChallenges.push(ch);
+        });
+      }
+    });
+    pool = unitChallenges;
+  }
+
+  const selected = pool.slice(0, Math.max(1, maxQuestions)).map((ch, idx) => ({
+    ...ch,
+    id: `${String(ch.id || 'prac').replace(/-retry-\d+$/, '')}-practice-${idx}`,
+  }));
+
+  return {
+    id: 'practice-hearts-session',
+    title: 'Xatolarni mashq qilish (+1 Yurak)',
+    type: 'practice',
+    isPractice: true,
+    xpReward: 10,
+    gemReward: 5,
+    challenges: selected,
+  };
+}
+
+

@@ -12,6 +12,8 @@ import {
   calculateSpeechSimilarity,
   getSerpentineNodeOffset,
   buildSerpentineSvgPath,
+  recordWeakChallenge,
+  buildPracticeLesson,
 } from './engine';
 
 test('toUzbekScript accurately transliterates Uzbek Latin to Cyrillic', () => {
@@ -113,5 +115,46 @@ test('getSerpentineNodeOffset and buildSerpentineSvgPath produce smooth S-curve 
   assert.ok(svgPath.startsWith(`M ${160 + n0.xOffset} 0 C`));
   assert.ok(svgPath.endsWith(`${160 + n1.xOffset} 56`));
 });
+
+test('recordWeakChallenge caps at 30 items and buildPracticeLesson uses weakChallenges or Unit 1 fallback', () => {
+  let list: Array<{ id: string; prompt: string }> = [];
+  for (let i = 1; i <= 35; i++) {
+    list = recordWeakChallenge(list, { id: `ch-${i}`, prompt: `Prompt ${i}` }, 30);
+  }
+  assert.equal(list.length, 30);
+  assert.equal(list[0].id, 'ch-35');
+
+  // Retried challenge IDs normalize and move to front without duplicating
+  const afterRetry = recordWeakChallenge(
+    list,
+    { id: 'ch-20-retry-4', prompt: 'Prompt 20' },
+    30
+  );
+  assert.equal(afterRetry.length, 30);
+  assert.equal(afterRetry[0].id, 'ch-20');
+
+  const practiceFromWeak = buildPracticeLesson(afterRetry.slice(0, 3), null, 5);
+  assert.equal(practiceFromWeak.isPractice, true);
+  assert.equal(practiceFromWeak.xpReward, 10);
+  assert.equal(practiceFromWeak.challenges.length, 3);
+
+  const fallbackUnit = {
+    id: 'u1',
+    nodes: [
+      {
+        id: 'n1',
+        type: 'lesson',
+        challenges: [
+          { id: 'u1-c1', prompt: 'Hello' },
+          { id: 'u1-c2', prompt: 'Good morning' },
+        ],
+      },
+    ],
+  };
+  const practiceFromFallback = buildPracticeLesson([], fallbackUnit, 5);
+  assert.equal(practiceFromFallback.challenges.length, 2);
+  assert.equal(practiceFromFallback.challenges[0].prompt, 'Hello');
+});
+
 
 
