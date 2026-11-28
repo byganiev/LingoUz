@@ -956,7 +956,7 @@ export default function LessonModal({
           )}
 
           {/* Bottom Action Button for Victory Steps 1, 2, 3 */}
-          <div className="pt-4">
+          <div className="pt-4 pb-safe">
             {victoryStep === 1 && (
               <button
                 type="button"
@@ -1482,7 +1482,7 @@ export default function LessonModal({
                 : status === 'wrong'
                 ? 'bg-[#ffdfe0] dark:bg-rose-950/90 border-[#ff4b4b] text-[#881313] dark:text-rose-100'
                 : 'bg-white dark:bg-[#131f24] border-[#e5e5e5] dark:border-[#37464f]'
-            } px-4 sm:px-6 py-4 sm:py-5`}
+            } px-4 sm:px-6 pt-4 pb-safe`}
           >
             <div className="max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {status === 'answering' ? (

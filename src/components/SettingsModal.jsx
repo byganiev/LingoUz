@@ -1,8 +1,9 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { ArrowLeft, Check, Mail, Smartphone } from 'lucide-react';
+import { ArrowLeft, Check, Download, Mail, Smartphone } from 'lucide-react';
 import { MascotFallback } from './Mascot';
 import { t } from '../data/courses';
 import { playSuccess, playTokenTap } from '../utils/audio';
+import { usePWAInstall } from '../utils/pwa';
 
 const LazyMascot3D = lazy(() => import('./Mascot3D'));
 
@@ -68,6 +69,8 @@ export default function SettingsModal({
 }) {
   // 'main' | 'progress_sharing' | 'daily_goal' | 'feedback_sent'
   const [subView, setSubView] = useState('main');
+  const { isInstallable, isInstalled, isIOS, triggerInstall } = usePWAInstall();
+  const [showInstallTip, setShowInstallTip] = useState(false);
 
   // General Toggles (Matches Screenshot 9154)
   const [hapticFeedback, setHapticFeedback] = useState(true);
@@ -316,6 +319,57 @@ export default function SettingsModal({
       </header>
 
       <div className="max-w-lg mx-auto w-full px-4 py-6 pb-16 space-y-7">
+        {/* Install App (PWA) Banner / Action Card */}
+        {!isInstalled && (
+          <div className="rounded-2xl border-2 border-[#58cc02] bg-[#d7ffb8]/55 dark:bg-emerald-950/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#58cc02] border-b-[3px] border-[#46a302] flex items-center justify-center text-white shrink-0">
+                  <Download className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-black text-slate-800 dark:text-white">
+                    {t("Ilovani o'rnatish (Install App)", script)}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    {t("Telefon asosiy ekraniga qo'shing va oflayn o'qing", script)}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  playTokenTap();
+                  if (isInstallable) {
+                    const installed = await triggerInstall();
+                    if (installed) playSuccess();
+                  } else {
+                    setShowInstallTip((v) => !v);
+                  }
+                }}
+                className="btn-tactile btn-emerald px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider shrink-0"
+              >
+                {t("O'RNATISH", script)}
+              </button>
+            </div>
+
+            {showInstallTip && (
+              <div className="p-3 rounded-xl bg-white/90 dark:bg-[#131f24] border border-[#58cc02]/40 text-xs font-bold text-slate-700 dark:text-slate-200 leading-relaxed">
+                {isIOS
+                  ? t(
+                      "Safari brauzerida pastki 'Ulashish' (Share) tugmasini bosing va 'Asosiy ekranga qo'shish' (Add to Home Screen) bandini tanlang.",
+                      script
+                    )
+                  : t(
+                      "Brauzer menyusidan 'Ilovani o'rnatish' (Install App / Add to Home Screen) tugmasini tanlab, LingoUz ilovasini o'rnating.",
+                      script
+                    )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* 5 Full-Width Tactile Action Buttons (Matches Screenshot 9154) */}
         <div className="space-y-3">
           <button

@@ -45,15 +45,20 @@
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
     scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--canvas-bg);
     color: var(--text-primary);
     overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
@@ -65,6 +70,15 @@
   .font-mono {
     font-family: var(--font-mono);
   }
+}
+
+/* Native Mobile Safe-Area Utilities */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pt-safe {
+  padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
 }
 
 /* ============================================================================

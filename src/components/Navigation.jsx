@@ -269,7 +269,7 @@ export default function Navigation({
       {/* Mobile 5-Tab Duolingo iOS Bottom Bar (Exact Match to Screenshots 9138, 9141, 9142, 9152, 9153, 9156) */}
       <nav
         aria-label={t('Mobil navigatsiya', script)}
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#131f24] border-t-2 border-[#e5e5e5] dark:border-[#37464f] px-3 py-2 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#131f24] border-t-2 border-[#e5e5e5] dark:border-[#37464f] px-3 pt-2 pb-safe flex items-center justify-around"
       >
         {PRIMARY_FIVE_TABS.map((item) => {
           const active = activeTab === item.id;
