@@ -61,6 +61,7 @@ export default function LandingPage({
   onStartOnboarding,
   onSelectCourseAndStart,
   onOpenPricingCheckout,
+  onOpenAuth,
   completedCount = 0,
 }) {
   const [mascotMood, setMascotMood] = useState('happy');
@@ -76,7 +77,9 @@ export default function LandingPage({
 
   const handleSecondaryStart = () => {
     playTokenTap();
-    if (onStartApp) {
+    if (onOpenAuth) {
+      onOpenAuth();
+    } else if (onStartApp) {
       onStartApp();
     }
   };

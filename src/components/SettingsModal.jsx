@@ -64,6 +64,7 @@ export default function SettingsModal({
   previewAllUnits = false,
   onTogglePreviewAllUnits,
   onOpenStore,
+  onOpenAuth,
   onSignOut,
   onClose,
 }) {
@@ -415,6 +416,20 @@ export default function SettingsModal({
           >
             {t('FEEDBACK (FIKR BILDIRISH)', script)}
           </button>
+
+          {onOpenAuth && (
+            <button
+              type="button"
+              onClick={() => {
+                playTokenTap();
+                onClose();
+                onOpenAuth('signin');
+              }}
+              className="btn-tactile btn-surface w-full py-3.5 rounded-2xl text-sm font-black uppercase tracking-wider text-[#58cc02]"
+            >
+              {t('KIRISH / BULUTDA SAQLASH (SIGN IN)', script)}
+            </button>
+          )}
 
           <button
             type="button"

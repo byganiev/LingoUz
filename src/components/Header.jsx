@@ -84,6 +84,7 @@ export default function Header({
   dailyGoal = 20,
   gems = 500,
   hearts = 5,
+  heartCountdown = '',
   isSuper = false,
   soundEnabled = true,
   onToggleSound,
@@ -566,6 +567,12 @@ export default function Header({
                         ? t("Yuraklaringiz to'la (You have full hearts)", script)
                         : t(`${hearts}/5 ta yurak qoldi`, script)}
                     </h3>
+                    {!isSuper && hearts < 5 && heartCountdown && (
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#ffdfe0] dark:bg-rose-950/60 text-[#ff4b4b] font-mono text-xs font-black tabular-nums">
+                        <span>{t('Keyingi yurak:', script)}</span>
+                        <span>{heartCountdown}</span>
+                      </div>
+                    )}
                     <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
                       {t('Yangi darslarni boshlash uchun yuraklar kerak boʻladi.', script)}
                     </p>

@@ -3,17 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import Navigation from './components/Navigation';
 import PathView from './components/PathView';
 import LandingPage from './components/LandingPage';
 import { COURSES } from './data/courses';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { playTokenTap, setSoundEnabled } from './utils/audio';
-import { buildPracticeLesson, recordWeakChallenge } from './utils/engine';
+import {
+  buildPracticeLesson,
+  calculateRegeneratedHearts,
+  recordWeakChallenge,
+} from './utils/engine';
 
-// Lazy-loaded heavy modals, onboarding wizard, and secondary tabs for fast initial startup
+// Lazy-loaded heavy modals, onboarding wizard, auth modal, and secondary tabs for fast initial startup
 const OnboardingFlow = lazy<React.ComponentType<any>>(() => import('./components/OnboardingFlow'));
+const AuthModal = lazy<React.ComponentType<any>>(() => import('./components/AuthModal'));
 const LessonModal = lazy<React.ComponentType<any>>(() => import('./components/LessonModal'));
 const GuidebookModal = lazy<React.ComponentType<any>>(() => import('./components/GuidebookModal'));
 const StoryModal = lazy<React.ComponentType<any>>(() => import('./components/StoryModal'));
@@ -50,6 +56,8 @@ export default function App() {
   const [streak, setStreak] = useState(1);
   const [gems, setGems] = useState(500);
   const [hearts, setHearts] = useState(5);
+  const [lastHeartLostAt, setLastHeartLostAt] = useState<number | null>(null);
+  const [heartCountdown, setHeartCountdown] = useState('');
   const [bossCrowns, setBossCrowns] = useState(0);
   const [isSuper, setIsSuper] = useState(false);
   const [activePlanId, setActivePlanId] = useState('free');
@@ -71,8 +79,15 @@ export default function App() {
     name: 'Jasurbek Tursunov',
     city: 'Toshkent',
     age: 21,
+    leagueTier: 'gold',
     isGuest: false,
   });
+
+  // Cloud Auth State
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState<'signin' | 'signup'>('signin');
+  const cloudHydratedRef = useRef(false);
 
   // Active Modals
   const [activeLesson, setActiveLesson] = useState<{
@@ -87,9 +102,14 @@ export default function App() {
   const [storeInitialPlan, setStoreInitialPlan] = useState('super');
   const [storeInitialCycle, setStoreInitialCycle] = useState('yearly');
 
-  // Sync dark mode class on <html>
+  // Sync dark mode class on <html> and persist preference key for flash-free index.html boot
   useEffect(() => {
     document.documentElement.classList.toggle('dark', Boolean(darkMode));
+    try {
+      localStorage.setItem('lingouz_dark_mode', darkMode ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
   // Load saved state from localStorage on mount
@@ -105,7 +125,16 @@ export default function App() {
           setPreviewAllUnits(parsed.previewAllUnits);
         if (typeof parsed.streak === 'number') setStreak(parsed.streak);
         if (typeof parsed.gems === 'number') setGems(parsed.gems);
-        if (typeof parsed.hearts === 'number') setHearts(parsed.hearts);
+        if (typeof parsed.hearts === 'number') {
+          const regen = calculateRegeneratedHearts(
+            parsed.hearts,
+            parsed.lastHeartLostAt,
+            Date.now()
+          );
+          setHearts(regen.hearts);
+          setLastHeartLostAt(regen.nextLastHeartLostAt);
+          setHeartCountdown(regen.formattedCountdown);
+        }
         if (typeof parsed.bossCrowns === 'number') setBossCrowns(parsed.bossCrowns);
         if (typeof parsed.isSuper === 'boolean') setIsSuper(parsed.isSuper);
         if (typeof parsed.activePlanId === 'string') setActivePlanId(parsed.activePlanId);
@@ -138,7 +167,177 @@ export default function App() {
     }
   }, []);
 
-  // Persist state changes
+  // Live Heart Regeneration Timer (+1 heart every 4 hours up to 5)
+  useEffect(() => {
+    if (isSuper || hearts >= 5) {
+      setHeartCountdown('');
+      if (lastHeartLostAt !== null) setLastHeartLostAt(null);
+      return;
+    }
+
+    const syncRegen = () => {
+      const regen = calculateRegeneratedHearts(hearts, lastHeartLostAt, Date.now());
+      if (regen.hearts !== hearts) {
+        setHearts(regen.hearts);
+      }
+      if (regen.nextLastHeartLostAt !== lastHeartLostAt) {
+        setLastHeartLostAt(regen.nextLastHeartLostAt);
+      }
+      setHeartCountdown(regen.formattedCountdown);
+    };
+
+    syncRegen();
+    const timer = window.setInterval(syncRegen, 1000);
+    return () => window.clearInterval(timer);
+  }, [hearts, lastHeartLostAt, isSuper]);
+
+  // Hydrate from Supabase when an authenticated session is active
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    const hydrateFromCloud = async (userId: string, userEmail?: string) => {
+      if (!supabase) return;
+      try {
+        const [profileRes, progressRes] = await Promise.all([
+          supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+          supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle(),
+        ]);
+
+        if (profileRes.data) {
+          const p = profileRes.data;
+          if (typeof p.total_xp === 'number') setTotalXp(p.total_xp);
+          if (typeof p.streak === 'number') setStreak(p.streak);
+          if (typeof p.gems === 'number') setGems(p.gems);
+          if (typeof p.is_super === 'boolean') setIsSuper(p.is_super);
+          if (p.active_course_id && COURSES.some((c) => c.id === p.active_course_id)) {
+            setActiveCourseId(p.active_course_id);
+          }
+          if (typeof p.hearts === 'number') {
+            const regen = calculateRegeneratedHearts(
+              p.hearts,
+              p.last_heart_lost_at,
+              Date.now()
+            );
+            setHearts(regen.hearts);
+            setLastHeartLostAt(regen.nextLastHeartLostAt);
+            setHeartCountdown(regen.formattedCountdown);
+          }
+          setProfile((prev: any) => ({
+            ...prev,
+            id: userId,
+            email: userEmail || prev.email,
+            name: p.full_name || prev.name,
+            city: p.city || prev.city,
+            leagueTier: p.league_tier || prev.leagueTier || 'gold',
+            isGuest: false,
+          }));
+        }
+
+        if (progressRes.data) {
+          const prog = progressRes.data;
+          if (Array.isArray(prog.completed_nodes)) setCompletedNodes(prog.completed_nodes);
+          if (Array.isArray(prog.claimed_chests)) setClaimedChests(prog.claimed_chests);
+          if (Array.isArray(prog.completed_stories))
+            setCompletedStories(prog.completed_stories);
+          if (Array.isArray(prog.claimed_quests)) setClaimedQuests(prog.claimed_quests);
+          if (Array.isArray(prog.weak_challenges)) {
+            setWeakChallenges(prog.weak_challenges.slice(0, 30));
+          }
+        }
+      } catch {
+        // ignore network errors and keep local state
+      } finally {
+        cloudHydratedRef.current = true;
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data?.session?.user;
+      if (user) {
+        setAuthUserId(user.id);
+        hydrateFromCloud(user.id, user.email);
+      }
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
+      if (user) {
+        setAuthUserId(user.id);
+        hydrateFromCloud(user.id, user.email);
+      } else {
+        setAuthUserId(null);
+        cloudHydratedRef.current = false;
+      }
+    });
+
+    return () => {
+      sub?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  // Debounced Cloud Sync to Supabase whenever user progress or HUD metrics change
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase || !authUserId || !cloudHydratedRef.current) {
+      return;
+    }
+
+    const timeout = window.setTimeout(async () => {
+      if (!supabase) return;
+      try {
+        const nowIso = new Date().toISOString();
+        await Promise.all([
+          supabase.from('profiles').upsert({
+            id: authUserId,
+            full_name: profile?.name || "LingoUz O'quvchisi",
+            city: profile?.city || 'Toshkent',
+            avatar_emoji: '🦁',
+            league_tier: profile?.leagueTier || 'gold',
+            total_xp: totalXp,
+            weekly_xp: totalXp,
+            streak,
+            gems,
+            hearts,
+            last_heart_lost_at: lastHeartLostAt
+              ? new Date(lastHeartLostAt).toISOString()
+              : null,
+            is_super: isSuper,
+            active_course_id: activeCourseId,
+            updated_at: nowIso,
+          }),
+          supabase.from('user_progress').upsert({
+            user_id: authUserId,
+            completed_nodes: completedNodes,
+            claimed_chests: claimedChests,
+            completed_stories: completedStories,
+            claimed_quests: claimedQuests,
+            weak_challenges: weakChallenges.slice(0, 30),
+            updated_at: nowIso,
+          }),
+        ]);
+      } catch {
+        // ignore transient network errors
+      }
+    }, 900);
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    authUserId,
+    activeCourseId,
+    streak,
+    gems,
+    hearts,
+    lastHeartLostAt,
+    isSuper,
+    totalXp,
+    completedNodes,
+    claimedChests,
+    completedStories,
+    claimedQuests,
+    weakChallenges,
+    profile,
+  ]);
+
+  // Persist state changes to localStorage
   useEffect(() => {
     try {
       const cappedWeak = weakChallenges.slice(0, 30);
@@ -153,6 +352,7 @@ export default function App() {
           streak,
           gems,
           hearts,
+          lastHeartLostAt,
           bossCrowns,
           isSuper,
           activePlanId,
@@ -181,6 +381,7 @@ export default function App() {
     streak,
     gems,
     hearts,
+    lastHeartLostAt,
     bossCrowns,
     isSuper,
     activePlanId,
@@ -225,6 +426,21 @@ export default function App() {
     setSoundEnabled(next);
   };
 
+  const handleOpenAuth = (mode: 'signin' | 'signup' = 'signin') => {
+    setAuthInitialMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  const handleLoseHeart = () => {
+    setHearts((prev) => {
+      const next = Math.max(0, prev - 1);
+      if (next < 5) {
+        setLastHeartLostAt((ts) => ts || Date.now());
+      }
+      return next;
+    });
+  };
+
   const handleRecordMistake = (missedChallenge: any) => {
     setWeakChallenges((prev) => recordWeakChallenge(prev, missedChallenge, 30));
   };
@@ -267,7 +483,11 @@ export default function App() {
     setGems((g) => g + gemGain);
 
     if (isPracticeSession) {
-      setHearts((h) => Math.min(5, h + 1));
+      setHearts((h) => {
+        const next = Math.min(5, h + 1);
+        if (next >= 5) setLastHeartLostAt(null);
+        return next;
+      });
     } else {
       if (isBossCompletion) {
         setBossCrowns((c) => c + (lessonNode?.crownBonus || 1));
@@ -307,6 +527,39 @@ export default function App() {
     completedStories.length >= 1 && !claimedQuests.includes('q-story-1'),
   ].filter(Boolean).length;
 
+  const authModalElement = authModalOpen ? (
+    <Suspense fallback={null}>
+      <AuthModal
+        script={script}
+        initialMode={authInitialMode}
+        currentProfile={profile}
+        onAuthSuccess={(userData: any) => {
+          if (userData?.id && !String(userData.id).startsWith('local-')) {
+            setAuthUserId(userData.id);
+            cloudHydratedRef.current = true;
+          }
+          setProfile((prev: any) => ({
+            ...prev,
+            id: userData?.id || prev.id,
+            email: userData?.email || prev.email,
+            name: userData?.name || prev.name,
+            city: userData?.city || prev.city,
+            isGuest: false,
+          }));
+          setAuthModalOpen(false);
+          setShowLanding(false);
+          setShowOnboarding(false);
+        }}
+        onContinueAsGuest={() => {
+          setAuthModalOpen(false);
+          setShowLanding(false);
+          setShowOnboarding(false);
+        }}
+        onClose={() => setAuthModalOpen(false)}
+      />
+    </Suspense>
+  ) : null;
+
   const storeModalElement = storeOpen ? (
     <Suspense fallback={null}>
       <StoreModal
@@ -322,6 +575,7 @@ export default function App() {
         onRefillHearts={(cost: number) => {
           setGems((g) => Math.max(0, g - cost));
           setHearts(5);
+          setLastHeartLostAt(null);
         }}
         onBuyStreakFreeze={(cost: number) => {
           setGems((g) => Math.max(0, g - cost));
@@ -330,6 +584,7 @@ export default function App() {
         onActivateSuper={(receipt: any) => {
           setIsSuper(true);
           setHearts(5);
+          setLastHeartLostAt(null);
           if (receipt?.planId) setActivePlanId(receipt.planId);
           if (receipt?.bonusGems) setGems((g) => g + receipt.bonusGems);
           if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
@@ -375,6 +630,7 @@ export default function App() {
             }}
           />
         </Suspense>
+        {authModalElement}
         {storeModalElement}
       </>
     );
@@ -390,6 +646,7 @@ export default function App() {
           onToggleDarkMode={() => setDarkMode((d) => !d)}
           onStartApp={() => setShowLanding(false)}
           onStartOnboarding={() => setShowOnboarding(true)}
+          onOpenAuth={() => handleOpenAuth('signin')}
           onSelectCourseAndStart={(courseId: string) => {
             setActiveCourseId(courseId);
             setActiveTab('path');
@@ -402,6 +659,7 @@ export default function App() {
           }}
           completedCount={completedNodes.length}
         />
+        {authModalElement}
         {storeModalElement}
       </>
     );
@@ -423,6 +681,7 @@ export default function App() {
         dailyGoal={dailyGoal}
         gems={gems}
         hearts={hearts}
+        heartCountdown={heartCountdown}
         isSuper={isSuper}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
@@ -441,6 +700,7 @@ export default function App() {
         onRefillHearts={(cost: number) => {
           setGems((g) => Math.max(0, g - cost));
           setHearts(5);
+          setLastHeartLostAt(null);
         }}
       />
 
@@ -495,7 +755,13 @@ export default function App() {
             )}
 
             {activeTab === 'leagues' && (
-              <LeaguesView userXp={totalXp} streak={streak} script={script} />
+              <LeaguesView
+                userXp={totalXp}
+                streak={streak}
+                script={script}
+                currentUserId={authUserId}
+                currentUserProfile={profile}
+              />
             )}
 
             {activeTab === 'news' && <NewsFeedView script={script} />}
@@ -519,6 +785,7 @@ export default function App() {
                 onRefillHearts={(cost: number) => {
                   setGems((g) => Math.max(0, g - cost));
                   setHearts(5);
+                  setLastHeartLostAt(null);
                 }}
                 onOpenBillingTerminal={() => setStoreOpen(true)}
               />
@@ -547,6 +814,7 @@ export default function App() {
                 completedStoriesCount={completedStories.length}
                 script={script}
                 onOpenSettings={() => setSettingsOpen(true)}
+                onOpenAuth={(mode: 'signin' | 'signup') => handleOpenAuth(mode || 'signin')}
               />
             )}
           </Suspense>
@@ -566,7 +834,7 @@ export default function App() {
             isSuper={isSuper}
             streak={streak}
             streakFreezeOwned={streakFreezeOwned}
-            onLoseHeart={() => setHearts((h) => Math.max(0, h - 1))}
+            onLoseHeart={handleLoseHeart}
             onRecordMistake={handleRecordMistake}
             onStartPracticeHeart={handleStartPracticeHeartSession}
             onEquipFreeStreakFreeze={() => setStreakFreezeOwned(true)}
@@ -606,7 +874,16 @@ export default function App() {
             previewAllUnits={previewAllUnits}
             onTogglePreviewAllUnits={() => setPreviewAllUnits((v) => !v)}
             onOpenStore={() => setStoreOpen(true)}
-            onSignOut={() => {
+            onOpenAuth={(mode: 'signin' | 'signup') => handleOpenAuth(mode || 'signin')}
+            onSignOut={async () => {
+              if (isSupabaseConfigured && supabase) {
+                try {
+                  await supabase.auth.signOut();
+                } catch {
+                  // ignore signOut errors
+                }
+              }
+              setAuthUserId(null);
               setProfile((prev: any) => ({ ...prev, isGuest: true }));
             }}
             onClose={() => setSettingsOpen(false)}
@@ -614,9 +891,9 @@ export default function App() {
         )}
       </Suspense>
 
-      {/* Click / Payme / Uzum Pay Store & Billing Modal */}
+      {/* Auth Modal & Click / Payme / Uzum Pay Store Modal */}
+      {authModalElement}
       {storeModalElement}
     </div>
   );
 }
-

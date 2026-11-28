@@ -58,6 +58,7 @@ export default function ProfileView({
   completedStoriesCount,
   script = 'lat',
   onOpenSettings,
+  onOpenAuth,
 }) {
   const [editing, setEditing] = useState(false);
   const [nameInput, setNameInput] = useState(profile.name || 'Jasurbek Tursunov');
@@ -169,7 +170,11 @@ export default function ProfileView({
               type="button"
               onClick={() => {
                 playTokenTap();
-                setWizardStep('age');
+                if (onOpenAuth) {
+                  onOpenAuth('signup');
+                } else {
+                  setWizardStep('age');
+                }
               }}
               className="btn-tactile btn-cyan w-full py-4 rounded-2xl text-sm font-black uppercase tracking-wider"
             >
@@ -178,9 +183,14 @@ export default function ProfileView({
             <button
               type="button"
               onClick={() => {
-                playSuccess();
-                setWizardStep(null);
-                onUpdateProfile({ ...profile, isGuest: false });
+                playTokenTap();
+                if (onOpenAuth) {
+                  onOpenAuth('signin');
+                } else {
+                  playSuccess();
+                  setWizardStep(null);
+                  onUpdateProfile({ ...profile, isGuest: false });
+                }
               }}
               className="btn-tactile btn-surface w-full py-3.5 rounded-2xl text-sm font-black uppercase tracking-wider text-[#1cb0f6]"
             >
@@ -231,17 +241,19 @@ export default function ProfileView({
             <span>{t('Tahrirlash', script)}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              playTokenTap();
-              setWizardStep('age');
-            }}
-            className="btn-tactile btn-cyan px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2 whitespace-nowrap"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>{t('Profil ustasi', script)}</span>
-          </button>
+          {onOpenAuth && (
+            <button
+              type="button"
+              onClick={() => {
+                playTokenTap();
+                onOpenAuth('signin');
+              }}
+              className="btn-tactile btn-emerald px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2 whitespace-nowrap"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>{t('Kirish / Saqlash', script)}</span>
+            </button>
+          )}
         </div>
       </div>
 

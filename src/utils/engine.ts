@@ -639,5 +639,99 @@ export function buildBossCheckpointLesson(
   };
 }
 
+export const HEART_REGEN_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 hours per heart
+export const MAX_HEARTS = 5;
+
+/**
+ * Pure helper calculating regenerated hearts (+1 heart every `intervalMs`, default 4 hours, up to 5)
+ * and remaining countdown time until the next heart.
+ */
+export function calculateRegeneratedHearts(
+  hearts: number,
+  lastHeartLostAt: number | string | null | undefined,
+  now: number = Date.now(),
+  intervalMs: number = HEART_REGEN_INTERVAL_MS,
+  maxHearts: number = MAX_HEARTS
+): {
+  hearts: number;
+  regeneratedCount: number;
+  nextLastHeartLostAt: number | null;
+  msUntilNextHeart: number;
+  formattedCountdown: string;
+} {
+  const safeMax = Math.max(1, maxHearts);
+  const currentHearts = Math.max(0, Math.min(safeMax, Math.floor(hearts ?? safeMax)));
+  const safeInterval = Math.max(1000, intervalMs);
+
+  if (currentHearts >= safeMax) {
+    return {
+      hearts: safeMax,
+      regeneratedCount: 0,
+      nextLastHeartLostAt: null,
+      msUntilNextHeart: 0,
+      formattedCountdown: '',
+    };
+  }
+
+  let parsedTimestamp: number | null = null;
+  if (typeof lastHeartLostAt === 'number' && Number.isFinite(lastHeartLostAt)) {
+    parsedTimestamp = lastHeartLostAt;
+  } else if (typeof lastHeartLostAt === 'string' && lastHeartLostAt.trim()) {
+    const t = Date.parse(lastHeartLostAt);
+    if (!Number.isNaN(t)) parsedTimestamp = t;
+  }
+
+  if (parsedTimestamp === null) {
+    return {
+      hearts: currentHearts,
+      regeneratedCount: 0,
+      nextLastHeartLostAt: now,
+      msUntilNextHeart: safeInterval,
+      formattedCountdown: formatHeartCountdown(safeInterval),
+    };
+  }
+
+  const elapsed = Math.max(0, now - parsedTimestamp);
+  const gained = Math.floor(elapsed / safeInterval);
+  const nextHearts = Math.min(safeMax, currentHearts + gained);
+  const actualRegenerated = nextHearts - currentHearts;
+
+  if (nextHearts >= safeMax) {
+    return {
+      hearts: safeMax,
+      regeneratedCount: actualRegenerated,
+      nextLastHeartLostAt: null,
+      msUntilNextHeart: 0,
+      formattedCountdown: '',
+    };
+  }
+
+  const nextBaseTimestamp = parsedTimestamp + gained * safeInterval;
+  const remainderElapsed = Math.max(0, now - nextBaseTimestamp);
+  const msUntilNextHeart = Math.max(0, safeInterval - remainderElapsed);
+
+  return {
+    hearts: nextHearts,
+    regeneratedCount: actualRegenerated,
+    nextLastHeartLostAt: nextBaseTimestamp,
+    msUntilNextHeart,
+    formattedCountdown: formatHeartCountdown(msUntilNextHeart),
+  };
+}
+
+export function formatHeartCountdown(ms: number): string {
+  if (!ms || ms <= 0) return '00:00:00';
+  const totalSeconds = Math.ceil(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [
+    String(hours).padStart(2, '0'),
+    String(minutes).padStart(2, '0'),
+    String(seconds).padStart(2, '0'),
+  ].join(':');
+}
+
+
 
 

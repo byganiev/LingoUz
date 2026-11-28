@@ -18,6 +18,8 @@ import {
   isSequentialUnitUnlocked,
   isBossCheckpointUnit,
   buildBossCheckpointLesson,
+  calculateRegeneratedHearts,
+  HEART_REGEN_INTERVAL_MS,
 } from './engine';
 
 test('toUzbekScript accurately transliterates Uzbek Latin to Cyrillic', () => {
@@ -218,6 +220,51 @@ test('isSequentialNodeUnlocked, isSequentialUnitUnlocked, and buildBossCheckpoin
   assert.ok(bossLesson.timeLimitSeconds >= 60);
   assert.ok(bossLesson.challenges.length >= 2);
 });
+
+test('calculateRegeneratedHearts restores +1 heart every 4 hours up to 5 and formats live countdown', () => {
+  const baseTime = 1_700_000_000_000;
+  const fourHours = HEART_REGEN_INTERVAL_MS;
+
+  // Full hearts -> no countdown needed
+  const full = calculateRegeneratedHearts(5, baseTime, baseTime + 1000, fourHours);
+  assert.equal(full.hearts, 5);
+  assert.equal(full.msUntilNextHeart, 0);
+  assert.equal(full.nextLastHeartLostAt, null);
+
+  // 1 hour elapsed with 3 hearts -> still 3 hearts, 3 hours remaining (03:00:00)
+  const oneHourLater = calculateRegeneratedHearts(
+    3,
+    baseTime,
+    baseTime + 60 * 60 * 1000,
+    fourHours
+  );
+  assert.equal(oneHourLater.hearts, 3);
+  assert.equal(oneHourLater.regeneratedCount, 0);
+  assert.equal(oneHourLater.formattedCountdown, '03:00:00');
+
+  // 9 hours elapsed with 2 hearts -> +2 hearts regenerated (now 4 hearts), 3 hours until 5th heart
+  const nineHoursLater = calculateRegeneratedHearts(
+    2,
+    baseTime,
+    baseTime + 9 * 60 * 60 * 1000,
+    fourHours
+  );
+  assert.equal(nineHoursLater.hearts, 4);
+  assert.equal(nineHoursLater.regeneratedCount, 2);
+  assert.equal(nineHoursLater.formattedCountdown, '03:00:00');
+
+  // 20 hours elapsed with 1 heart -> capped at 5 hearts
+  const twentyHoursLater = calculateRegeneratedHearts(
+    1,
+    baseTime,
+    baseTime + 20 * 60 * 60 * 1000,
+    fourHours
+  );
+  assert.equal(twentyHoursLater.hearts, 5);
+  assert.equal(twentyHoursLater.nextLastHeartLostAt, null);
+  assert.equal(twentyHoursLater.msUntilNextHeart, 0);
+});
+
 
 
 

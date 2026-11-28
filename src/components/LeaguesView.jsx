@@ -1,17 +1,121 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, Flame, MapPin, Shield, Trophy } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Cloud, Flame, MapPin, Shield, Trophy } from 'lucide-react';
 import { INITIAL_LEADERBOARD, UZBEK_LEAGUES, t } from '../data/courses';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { playTokenTap } from '../utils/audio';
 
-/**
- * iOS Duolingo-Style 5-Tier Regional Uzbek Leagues
- */
-export default function LeaguesView({ userXp = 510, streak = 7, script = 'lat' }) {
-  const [selectedTierId, setSelectedTierId] = useState('gold');
+function getInitials(name = '') {
+  const parts = String(name || 'LingoUz')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'LU';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+}
 
-  const sortedLearners = INITIAL_LEADERBOARD.map((entry) =>
-    entry.isCurrentUser ? { ...entry, xp: userXp, streak } : entry
-  ).sort((a, b) => b.xp - a.xp);
+/**
+ * iOS Duolingo-Style 5-Tier Regional Uzbek Leagues with Live Supabase Weekly Standings
+ */
+export default function LeaguesView({
+  userXp = 510,
+  streak = 7,
+  script = 'lat',
+  currentUserId = null,
+  currentUserProfile = null,
+}) {
+  const [selectedTierId, setSelectedTierId] = useState(
+    currentUserProfile?.leagueTier || 'gold'
+  );
+  const [remoteLearners, setRemoteLearners] = useState([]);
+  const [loadingRemote, setLoadingRemote] = useState(false);
+
+  // Fetch top learners in selected league_tier from Supabase ordered by weekly_xp DESC
+  useEffect(() => {
+    let cancelled = false;
+    if (!isSupabaseConfigured || !supabase) {
+      setRemoteLearners([]);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setLoadingRemote(true);
+    supabase
+      .from('profiles')
+      .select('id, full_name, city, avatar_emoji, league_tier, weekly_xp, total_xp, streak')
+      .eq('league_tier', selectedTierId)
+      .order('weekly_xp', { ascending: false })
+      .limit(30)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        setLoadingRemote(false);
+        if (!error && Array.isArray(data)) {
+          const mapped = data.map((row) => ({
+            id: row.id,
+            name: row.full_name || "LingoUz O'quvchisi",
+            city: row.city || 'Toshkent',
+            xp: typeof row.weekly_xp === 'number' ? row.weekly_xp : row.total_xp || 0,
+            streak: typeof row.streak === 'number' ? row.streak : 1,
+            initials: getInitials(row.full_name),
+            isCurrentUser: Boolean(currentUserId && row.id === currentUserId),
+            isCloudRow: true,
+          }));
+          setRemoteLearners(mapped);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingRemote(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTierId, currentUserId, userXp]);
+
+  const sortedLearners = useMemo(() => {
+    const userDisplayName = currentUserProfile?.name || 'Jasurbek Tursunov (Siz)';
+    const userCity = currentUserProfile?.city || 'Toshkent';
+
+    // Start with Supabase rows if available
+    const merged = [...remoteLearners];
+
+    // Ensure the current user is present and reflects latest live XP/streak
+    const existingCurrentIdx = merged.findIndex((item) => item.isCurrentUser);
+    if (existingCurrentIdx >= 0) {
+      merged[existingCurrentIdx] = {
+        ...merged[existingCurrentIdx],
+        name: userDisplayName,
+        city: userCity,
+        xp: Math.max(merged[existingCurrentIdx].xp, userXp),
+        streak,
+        isCurrentUser: true,
+      };
+    }
+
+    // Merge with regional Uzbek fallback learners if fewer than 15 rows exist
+    if (merged.length < 15) {
+      INITIAL_LEADERBOARD.forEach((fallback) => {
+        if (fallback.isCurrentUser) {
+          if (!merged.some((m) => m.isCurrentUser)) {
+            merged.push({
+              ...fallback,
+              name: userDisplayName,
+              city: userCity,
+              initials: getInitials(userDisplayName),
+              xp: userXp,
+              streak,
+              isCurrentUser: true,
+            });
+          }
+        } else if (merged.length < 15 && !merged.some((m) => m.id === fallback.id)) {
+          merged.push(fallback);
+        }
+      });
+    }
+
+    return merged.sort((a, b) => b.xp - a.xp);
+  }, [remoteLearners, userXp, streak, currentUserProfile]);
 
   const selectedLeague =
     UZBEK_LEAGUES.find((l) => l.id === selectedTierId) || UZBEK_LEAGUES[2];
@@ -25,6 +129,12 @@ export default function LeaguesView({ userXp = 510, streak = 7, script = 'lat' }
             <div className="flex items-center gap-2 text-[#ff9600] text-xs font-black uppercase tracking-wide">
               <Trophy className="w-4 h-4" />
               <span>{t("O'zbekiston Hududiy Ligalari", script)}</span>
+              {isSupabaseConfigured && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#d7ffb8] dark:bg-emerald-950 text-[#58cc02] text-[10px] font-mono">
+                  <Cloud className="w-3 h-3" />
+                  <span>{loadingRemote ? 'SYNC...' : 'LIVE'}</span>
+                </span>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
               {t(selectedLeague.name, script)} · {t(selectedLeague.city, script)}
@@ -101,7 +211,7 @@ export default function LeaguesView({ userXp = 510, streak = 7, script = 'lat' }
                         : 'apple-glass-well text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    0{rank}
+                    {String(rank).padStart(2, '0')}
                   </div>
 
                   <div className="w-11 h-11 rounded-2xl apple-glass-well flex items-center justify-center font-mono text-xs font-black text-[#58cc02]">
