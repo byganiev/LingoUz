@@ -121,14 +121,19 @@ function buildCurriculumUnit({
     });
   }
 
+  const isBossUnit = Boolean(isCheckpoint || (typeof number === 'number' && number > 0 && number % 6 === 0));
+
   const nodes = [
     {
       id: `${id}-n1`,
       title: lesson1.title,
       subtitle: lesson1.subtitle || `01-dars · ${grammarFocus.split(',')[0]}`,
-      type: isCheckpoint ? 'crown' : 'lesson',
-      xpReward: isCheckpoint ? 30 : 20,
-      gemReward: isCheckpoint ? 25 : 12,
+      type: isCheckpoint && !lesson2 ? 'crown' : 'lesson',
+      isBoss: Boolean(isBossUnit && !lesson2),
+      timeLimitSeconds: isBossUnit && !lesson2 ? 90 : undefined,
+      xpReward: isBossUnit && !lesson2 ? 50 : isCheckpoint ? 30 : 20,
+      gemReward: isBossUnit && !lesson2 ? 50 : isCheckpoint ? 25 : 12,
+      crownBonus: isBossUnit && !lesson2 ? 1 : 0,
       challenges: rawLesson1Challenges.map((c, idx) => ({
         id: `${id}-1-${idx + 1}`,
         targetLang: speechLang,
@@ -153,6 +158,29 @@ function buildCurriculumUnit({
     });
   }
 
+  if (isBossUnit && lesson2) {
+    const bossChallenges = [
+      ...(rawLesson1Challenges.slice(0, 2) || []),
+      ...((lesson2.challenges || []).slice(0, 2) || []),
+    ].map((c, idx) => ({
+      ...c,
+      id: `${id}-boss-${idx + 1}`,
+      targetLang: speechLang,
+    }));
+    nodes.push({
+      id: `${id}-boss`,
+      title: `${number}-Bo'lim Boss Checkpoint: ${title}`,
+      subtitle: `Bo'lim Yakuniy Sinovi (Boss Checkpoint) · +50 XP · +50 Olmos`,
+      type: 'crown',
+      isBoss: true,
+      timeLimitSeconds: 90,
+      xpReward: 50,
+      gemReward: 50,
+      crownBonus: 1,
+      challenges: bossChallenges,
+    });
+  }
+
   if (chestTitle) {
     nodes.push({
       id: `${id}-chest`,
@@ -173,7 +201,8 @@ function buildCurriculumUnit({
     grammarFocus,
     vocabularySummary,
     taskTypesSummary,
-    isCheckpoint,
+    isCheckpoint: isBossUnit,
+    isBoss: isBossUnit,
     guidebook: {
       title: `${number}-Bo'lim Qo'llanmasi: ${title}`,
       culturalTip,

@@ -441,4 +441,203 @@ export function buildPracticeLesson(
   };
 }
 
+/**
+ * Returns all non-chest lesson/boss node IDs across all units in strict sequential order.
+ */
+export function getOrderedCourseLessonIds(units: any[]): string[] {
+  if (!Array.isArray(units)) return [];
+  const ids: string[] = [];
+  units.forEach((u) => {
+    if (Array.isArray(u?.nodes)) {
+      u.nodes.forEach((n: any) => {
+        if (n && n.id && n.type !== 'chest') {
+          ids.push(n.id);
+        }
+      });
+    }
+  });
+  return ids;
+}
+
+/**
+ * Strictly sequential node unlocking:
+ * - Completing node N unlocks node N+1.
+ * - Completing the final non-chest node of Unit U unlocks the first node of Unit U+1.
+ * - If previewAllUnits is true ("Dev / Preview All Units"), all nodes are unlocked.
+ */
+export function isSequentialNodeUnlocked(
+  units: any[],
+  completedNodes: string[],
+  unitIndex: number,
+  nodeIndex: number,
+  previewAllUnits = false
+): boolean {
+  if (previewAllUnits) return true;
+  if (!Array.isArray(units) || unitIndex < 0 || unitIndex >= units.length) return false;
+  const unit = units[unitIndex];
+  if (!Array.isArray(unit?.nodes) || nodeIndex < 0 || nodeIndex >= unit.nodes.length) {
+    return false;
+  }
+  const node = unit.nodes[nodeIndex];
+  if (!node || !node.id) return false;
+
+  const completed = Array.isArray(completedNodes) ? completedNodes : [];
+  if (unitIndex === 0 && nodeIndex === 0) return true;
+  if (completed.includes(node.id)) return true;
+
+  if (node.type === 'chest') {
+    const prevNode = unit.nodes[nodeIndex - 1];
+    return prevNode ? completed.includes(prevNode.id) : unitIndex === 0;
+  }
+
+  const orderedIds = getOrderedCourseLessonIds(units);
+  const idxInLessons = orderedIds.indexOf(node.id);
+  if (idxInLessons <= 0) return unitIndex === 0;
+  const prevLessonId = orderedIds[idxInLessons - 1];
+  return completed.includes(prevLessonId);
+}
+
+/**
+ * Strictly sequential unit unlocking:
+ * - Unit 0 is always unlocked.
+ * - Unit U+1 unlocks when the final non-chest node of Unit U is completed (or if previewAllUnits is true).
+ */
+export function isSequentialUnitUnlocked(
+  units: any[],
+  completedNodes: string[],
+  unitIndex: number,
+  previewAllUnits = false
+): boolean {
+  if (previewAllUnits) return true;
+  if (!Array.isArray(units) || unitIndex < 0 || unitIndex >= units.length) return false;
+  if (unitIndex === 0) return true;
+
+  const unit = units[unitIndex];
+  const nodes = Array.isArray(unit?.nodes) ? unit.nodes : [];
+  const completed = Array.isArray(completedNodes) ? completedNodes : [];
+
+  if (nodes.some((n: any) => n && completed.includes(n.id))) {
+    return true;
+  }
+
+  const firstLessonIdx = nodes.findIndex((n: any) => n && n.type !== 'chest');
+  const checkIdx = firstLessonIdx >= 0 ? firstLessonIdx : 0;
+  return isSequentialNodeUnlocked(units, completed, unitIndex, checkIdx, false);
+}
+
+/**
+ * Determines whether a unit is a 6th-unit Boss Checkpoint (`unit.isBoss` or `unitNumber % 6 === 0`).
+ */
+export function isBossCheckpointUnit(unit: any, unitIndex?: number): boolean {
+  if (!unit) return false;
+  if (unit.isBoss) return true;
+  const unitNumber =
+    typeof unit.number === 'number'
+      ? unit.number
+      : typeof unitIndex === 'number'
+      ? unitIndex + 1
+      : 0;
+  return unitNumber > 0 && unitNumber % 6 === 0;
+}
+
+/**
+ * Builds or normalizes a timed/mixed Boss Checkpoint lesson node for every 6th unit
+ * (`unit.isBoss` or `unitNumber % 6 === 0`), awarding a Special Crown + +50 Gems bonus on completion.
+ */
+export function buildBossCheckpointLesson(
+  unit: any,
+  targetNode?: any,
+  courseUnits: any[] = [],
+  unitIndex?: number
+): {
+  id: string;
+  title: string;
+  subtitle: string;
+  type: string;
+  isBoss: boolean;
+  timeLimitSeconds: number;
+  xpReward: number;
+  gemReward: number;
+  crownBonus: number;
+  challenges: any[];
+} {
+  const unitNumber =
+    typeof unit?.number === 'number'
+      ? unit.number
+      : typeof unitIndex === 'number'
+      ? unitIndex + 1
+      : 6;
+
+  // Prefer explicit boss node if present in the unit
+  const explicitBossNode =
+    (targetNode && (targetNode.isBoss || String(targetNode.id || '').endsWith('-boss')))
+      ? targetNode
+      : Array.isArray(unit?.nodes)
+      ? unit.nodes.find(
+          (n: any) =>
+            n &&
+            n.type !== 'chest' &&
+            (n.isBoss || String(n.id || '').endsWith('-boss') || n.type === 'crown')
+        )
+      : null;
+
+  const baseNode = explicitBossNode || targetNode || unit?.nodes?.[0] || {};
+  const mixedPool: any[] = [];
+
+  if (Array.isArray(baseNode.challenges)) {
+    baseNode.challenges.forEach((ch: any) => {
+      if (ch) mixedPool.push(ch);
+    });
+  }
+
+  // Mix in review items from the unit's other lessons or preceding units in the 6-unit block
+  if (Array.isArray(unit?.nodes)) {
+    unit.nodes.forEach((n: any) => {
+      if (n && n.id !== baseNode.id && n.type !== 'chest' && Array.isArray(n.challenges)) {
+        n.challenges.slice(0, 2).forEach((ch: any) => {
+          if (ch && mixedPool.length < 6) mixedPool.push(ch);
+        });
+      }
+    });
+  }
+
+  if (mixedPool.length < 5 && Array.isArray(courseUnits) && courseUnits.length > 0) {
+    const idx =
+      typeof unitIndex === 'number'
+        ? unitIndex
+        : courseUnits.findIndex((u: any) => u?.id === unit?.id);
+    const startIdx = Math.max(0, (idx >= 0 ? idx : 0) - 5);
+    const endIdx = idx >= 0 ? idx : Math.min(courseUnits.length - 1, 5);
+    for (let i = startIdx; i <= endIdx; i++) {
+      const prevUnit = courseUnits[i];
+      const firstLesson = prevUnit?.nodes?.find((n: any) => n?.type !== 'chest');
+      if (firstLesson && Array.isArray(firstLesson.challenges) && firstLesson.challenges[0]) {
+        if (mixedPool.length < 6) {
+          mixedPool.push(firstLesson.challenges[0]);
+        }
+      }
+    }
+  }
+
+  return {
+    ...baseNode,
+    id: baseNode.id || `${unit?.id || `u${unitNumber}`}-boss`,
+    title:
+      baseNode.title ||
+      `${unitNumber}-Bo'lim Boss Checkpoint: ${unit?.title || 'Aralash Sinov'}`,
+    subtitle: `Vaqtli Boss Sinovi (90s) · Maxsus Toj + 50 Olmos`,
+    type: 'crown',
+    isBoss: true,
+    timeLimitSeconds: baseNode.timeLimitSeconds || 90,
+    xpReward: Math.max(50, baseNode.xpReward || 50),
+    gemReward: 50,
+    crownBonus: 1,
+    challenges: mixedPool.slice(0, 6).map((ch, idx) => ({
+      ...ch,
+      id: ch.id || `${unit?.id || 'boss'}-ch-${idx + 1}`,
+    })),
+  };
+}
+
+
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
   ArrowLeft,
   Award,
@@ -17,8 +17,18 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import Mascot3D from './Mascot3D';
+import { MascotFallback } from './Mascot';
 import { t } from '../data/courses';
+
+const LazyMascot3D = lazy(() => import('./Mascot3D'));
+
+function Mascot3D({ mood = 'idle', size = 136, onClick = undefined }) {
+  return (
+    <Suspense fallback={<MascotFallback mood={mood} size={size} onClick={onClick} />}>
+      <LazyMascot3D mood={mood} size={size} onClick={onClick} />
+    </Suspense>
+  );
+}
 import { playFanfare, playSuccess, playTokenTap } from '../utils/audio';
 
 const UZBEK_CITIES = [

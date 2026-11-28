@@ -14,6 +14,10 @@ import {
   buildSerpentineSvgPath,
   recordWeakChallenge,
   buildPracticeLesson,
+  isSequentialNodeUnlocked,
+  isSequentialUnitUnlocked,
+  isBossCheckpointUnit,
+  buildBossCheckpointLesson,
 } from './engine';
 
 test('toUzbekScript accurately transliterates Uzbek Latin to Cyrillic', () => {
@@ -155,6 +159,66 @@ test('recordWeakChallenge caps at 30 items and buildPracticeLesson uses weakChal
   assert.equal(practiceFromFallback.challenges.length, 2);
   assert.equal(practiceFromFallback.challenges[0].prompt, 'Hello');
 });
+
+test('isSequentialNodeUnlocked, isSequentialUnitUnlocked, and buildBossCheckpointLesson enforce sequential progression and 6th-unit Boss rewards', () => {
+  const units = [
+    {
+      id: 'u1',
+      number: 1,
+      nodes: [
+        { id: 'u1-n1', type: 'lesson', challenges: [{ id: 'c1', prompt: 'Hi' }] },
+        { id: 'u1-n2', type: 'lesson', challenges: [{ id: 'c2', prompt: 'Bye' }] },
+      ],
+    },
+    {
+      id: 'u2',
+      number: 2,
+      nodes: [
+        { id: 'u2-n1', type: 'lesson', challenges: [{ id: 'c3', prompt: 'Tea' }] },
+        { id: 'u2-chest', type: 'chest', gemReward: 40 },
+      ],
+    },
+    {
+      id: 'u6',
+      number: 6,
+      isBoss: true,
+      title: 'Unit 6 Boss',
+      nodes: [
+        { id: 'u6-n1', type: 'lesson', challenges: [{ id: 'c6-1', prompt: 'One' }] },
+        { id: 'u6-boss', type: 'crown', isBoss: true, challenges: [{ id: 'c6-b', prompt: 'Boss Q' }] },
+      ],
+    },
+  ];
+
+  // Initially only Unit 1 Node 1 is unlocked
+  assert.equal(isSequentialUnitUnlocked(units, [], 0, false), true);
+  assert.equal(isSequentialNodeUnlocked(units, [], 0, 0, false), true);
+  assert.equal(isSequentialNodeUnlocked(units, [], 0, 1, false), false);
+  assert.equal(isSequentialUnitUnlocked(units, [], 1, false), false);
+
+  // Completing u1-n1 unlocks u1-n2, but u2 is still locked
+  assert.equal(isSequentialNodeUnlocked(units, ['u1-n1'], 0, 1, false), true);
+  assert.equal(isSequentialUnitUnlocked(units, ['u1-n1'], 1, false), false);
+
+  // Completing u1-n2 (final node of Unit 1) unlocks Unit 2 (u2-n1)
+  assert.equal(isSequentialUnitUnlocked(units, ['u1-n1', 'u1-n2'], 1, false), true);
+  assert.equal(isSequentialNodeUnlocked(units, ['u1-n1', 'u1-n2'], 1, 0, false), true);
+
+  // Dev / Preview All Units override unlocks any unit/node
+  assert.equal(isSequentialUnitUnlocked(units, [], 2, true), true);
+  assert.equal(isSequentialNodeUnlocked(units, [], 2, 1, true), true);
+
+  // Every 6th unit is a Boss Checkpoint and awards +50 Gems & +1 Special Crown
+  assert.equal(isBossCheckpointUnit(units[0], 0), false);
+  assert.equal(isBossCheckpointUnit(units[2], 5), true);
+  const bossLesson = buildBossCheckpointLesson(units[2], units[2].nodes[1], units, 2);
+  assert.equal(bossLesson.isBoss, true);
+  assert.equal(bossLesson.gemReward, 50);
+  assert.equal(bossLesson.crownBonus, 1);
+  assert.ok(bossLesson.timeLimitSeconds >= 60);
+  assert.ok(bossLesson.challenges.length >= 2);
+});
+
 
 
 

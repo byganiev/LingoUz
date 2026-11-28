@@ -8,12 +8,12 @@ import Header from './components/Header';
 import Navigation from './components/Navigation';
 import PathView from './components/PathView';
 import LandingPage from './components/LandingPage';
-import OnboardingFlow from './components/OnboardingFlow';
 import { COURSES } from './data/courses';
 import { playTokenTap, setSoundEnabled } from './utils/audio';
 import { buildPracticeLesson, recordWeakChallenge } from './utils/engine';
 
-// Lazy-loaded heavy modals and secondary tabs for fast initial startup
+// Lazy-loaded heavy modals, onboarding wizard, and secondary tabs for fast initial startup
+const OnboardingFlow = lazy<React.ComponentType<any>>(() => import('./components/OnboardingFlow'));
 const LessonModal = lazy<React.ComponentType<any>>(() => import('./components/LessonModal'));
 const GuidebookModal = lazy<React.ComponentType<any>>(() => import('./components/GuidebookModal'));
 const StoryModal = lazy<React.ComponentType<any>>(() => import('./components/StoryModal'));
@@ -44,11 +44,13 @@ export default function App() {
   const [script, setScript] = useState<'lat' | 'cyr'>('lat');
   const [activeTab, setActiveTab] = useState('path');
   const [darkMode, setDarkMode] = useState(false);
+  const [previewAllUnits, setPreviewAllUnits] = useState(false);
 
   // Gamification HUD State
   const [streak, setStreak] = useState(1);
   const [gems, setGems] = useState(500);
   const [hearts, setHearts] = useState(5);
+  const [bossCrowns, setBossCrowns] = useState(0);
   const [isSuper, setIsSuper] = useState(false);
   const [activePlanId, setActivePlanId] = useState('free');
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -99,9 +101,12 @@ export default function App() {
         if (parsed.activeCourseId) setActiveCourseId(parsed.activeCourseId);
         if (parsed.script) setScript(parsed.script);
         if (typeof parsed.darkMode === 'boolean') setDarkMode(parsed.darkMode);
+        if (typeof parsed.previewAllUnits === 'boolean')
+          setPreviewAllUnits(parsed.previewAllUnits);
         if (typeof parsed.streak === 'number') setStreak(parsed.streak);
         if (typeof parsed.gems === 'number') setGems(parsed.gems);
         if (typeof parsed.hearts === 'number') setHearts(parsed.hearts);
+        if (typeof parsed.bossCrowns === 'number') setBossCrowns(parsed.bossCrowns);
         if (typeof parsed.isSuper === 'boolean') setIsSuper(parsed.isSuper);
         if (typeof parsed.activePlanId === 'string') setActivePlanId(parsed.activePlanId);
         if (Array.isArray(parsed.transactions)) setTransactions(parsed.transactions);
@@ -144,9 +149,11 @@ export default function App() {
           activeCourseId,
           script,
           darkMode,
+          previewAllUnits,
           streak,
           gems,
           hearts,
+          bossCrowns,
           isSuper,
           activePlanId,
           transactions,
@@ -170,9 +177,11 @@ export default function App() {
     activeCourseId,
     script,
     darkMode,
+    previewAllUnits,
     streak,
     gems,
     hearts,
+    bossCrowns,
     isSuper,
     activePlanId,
     transactions,
@@ -235,8 +244,23 @@ export default function App() {
   const handleCompleteLesson = (lessonNode: any) => {
     const isPracticeSession =
       activeLesson?.mode === 'practice' || Boolean(lessonNode?.isPractice);
-    const xpGain = isPracticeSession ? 10 : lessonNode?.xpReward || 10;
-    const gemGain = lessonNode?.gemReward || 10;
+    const isBossCompletion = Boolean(
+      lessonNode?.isBoss ||
+        String(lessonNode?.id || '').endsWith('-boss') ||
+        ((activeLesson?.unit?.isBoss ||
+          (typeof activeLesson?.unit?.number === 'number' &&
+            activeLesson.unit.number % 6 === 0)) &&
+          lessonNode?.type === 'crown')
+    );
+
+    const xpGain = isPracticeSession
+      ? 10
+      : isBossCompletion
+      ? Math.max(50, lessonNode?.xpReward || 50)
+      : lessonNode?.xpReward || 10;
+    const gemGain = isBossCompletion
+      ? Math.max(50, lessonNode?.gemReward || 50)
+      : lessonNode?.gemReward || 10;
 
     setTotalXp((x) => x + xpGain);
     setDailyXp((x) => x + xpGain);
@@ -244,8 +268,13 @@ export default function App() {
 
     if (isPracticeSession) {
       setHearts((h) => Math.min(5, h + 1));
-    } else if (lessonNode?.id && !completedNodes.includes(lessonNode.id)) {
-      setCompletedNodes((prev) => [...prev, lessonNode.id]);
+    } else {
+      if (isBossCompletion) {
+        setBossCrowns((c) => c + (lessonNode?.crownBonus || 1));
+      }
+      if (lessonNode?.id && !completedNodes.includes(lessonNode.id)) {
+        setCompletedNodes((prev) => [...prev, lessonNode.id]);
+      }
     }
     setActiveLesson(null);
   };
@@ -317,33 +346,35 @@ export default function App() {
   if (showOnboarding) {
     return (
       <>
-        <OnboardingFlow
-          script={script}
-          onToggleScript={() => setScript((s) => (s === 'lat' ? 'cyr' : 'lat'))}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode((d) => !d)}
-          onCompleteOnboarding={(data: any) => {
-            if (data?.courseId && COURSES.some((c) => c.id === data.courseId)) {
-              setActiveCourseId(data.courseId);
-            }
-            if (data?.dailyGoal?.xpGoal) {
-              setDailyGoal(data.dailyGoal.xpGoal);
-            }
-            setShowOnboarding(false);
-            setShowLanding(false);
-            setActiveTab('path');
-            if (data?.planChoice === 'super') {
-              setStoreInitialPlan('super');
-              setStoreInitialCycle('yearly');
-              setStoreOpen(true);
-            }
-          }}
-          onSkipToApp={() => {
-            setShowOnboarding(false);
-            setShowLanding(false);
-            setActiveTab('path');
-          }}
-        />
+        <Suspense fallback={null}>
+          <OnboardingFlow
+            script={script}
+            onToggleScript={() => setScript((s) => (s === 'lat' ? 'cyr' : 'lat'))}
+            darkMode={darkMode}
+            onToggleDarkMode={() => setDarkMode((d) => !d)}
+            onCompleteOnboarding={(data: any) => {
+              if (data?.courseId && COURSES.some((c) => c.id === data.courseId)) {
+                setActiveCourseId(data.courseId);
+              }
+              if (data?.dailyGoal?.xpGoal) {
+                setDailyGoal(data.dailyGoal.xpGoal);
+              }
+              setShowOnboarding(false);
+              setShowLanding(false);
+              setActiveTab('path');
+              if (data?.planChoice === 'super') {
+                setStoreInitialPlan('super');
+                setStoreInitialCycle('yearly');
+                setStoreOpen(true);
+              }
+            }}
+            onSkipToApp={() => {
+              setShowOnboarding(false);
+              setShowLanding(false);
+              setActiveTab('path');
+            }}
+          />
+        </Suspense>
         {storeModalElement}
       </>
     );
@@ -386,7 +417,7 @@ export default function App() {
         onToggleScript={() => setScript((s) => (s === 'lat' ? 'cyr' : 'lat'))}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
-        crowns={completedNodes.length}
+        crowns={completedNodes.length + bossCrowns}
         streak={streak}
         dailyXp={dailyXp}
         dailyGoal={dailyGoal}
@@ -430,6 +461,7 @@ export default function App() {
               script={script}
               completedNodes={completedNodes}
               claimedChests={claimedChests}
+              previewAllUnits={previewAllUnits}
               onStartLesson={(node: any, unit: any) =>
                 setActiveLesson({ node, unit, mode: 'lesson' })
               }
@@ -571,6 +603,8 @@ export default function App() {
             onToggleSound={handleToggleSound}
             dailyGoal={dailyGoal}
             onChangeDailyGoal={(nextGoal: number) => setDailyGoal(nextGoal)}
+            previewAllUnits={previewAllUnits}
+            onTogglePreviewAllUnits={() => setPreviewAllUnits((v) => !v)}
             onOpenStore={() => setStoreOpen(true)}
             onSignOut={() => {
               setProfile((prev: any) => ({ ...prev, isGuest: true }));

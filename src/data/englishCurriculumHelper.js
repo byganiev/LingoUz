@@ -308,10 +308,13 @@ export function buildMasterEnglishUnit(rawConfig) {
     nodes.push({
       id: `${id}-boss`,
       title: checkpointObj.title,
-      subtitle: `Bo'lim Yakuniy Sinovi (Boss Checkpoint) · +50 XP`,
+      subtitle: `Bo'lim Yakuniy Sinovi (Boss Checkpoint) · +50 XP · +50 Olmos`,
       type: 'crown',
+      isBoss: true,
+      timeLimitSeconds: 90,
       xpReward: 50,
-      gemReward: 40,
+      gemReward: 50,
+      crownBonus: 1,
       challenges: checkpointObj.challenges.map((c, idx) => ({
         id: `${id}-boss-${idx + 1}`,
         targetLang: 'en-US',
@@ -349,7 +352,8 @@ export function buildMasterEnglishUnit(rawConfig) {
     grammarFocus,
     vocabularySummary,
     taskTypesSummary: 'Juftliklar, Soʻz banki (UZ↔EN), Boʻsh joy, Tinglash & Talaffuz, Transformatsiya',
-    isCheckpoint: Boolean(checkpointObj),
+    isCheckpoint: Boolean(checkpointObj) || number % 6 === 0,
+    isBoss: Boolean(checkpointObj) || number % 6 === 0,
     xpReward,
     guidebook: {
       title: `Unit ${number}: ${enTitle} (${title})`,

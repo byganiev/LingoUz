@@ -1,8 +1,18 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { ArrowLeft, Check, Mail, Smartphone } from 'lucide-react';
-import Mascot3D from './Mascot3D';
+import { MascotFallback } from './Mascot';
 import { t } from '../data/courses';
 import { playSuccess, playTokenTap } from '../utils/audio';
+
+const LazyMascot3D = lazy(() => import('./Mascot3D'));
+
+function Mascot3D({ mood = 'idle', size = 136, onClick = undefined }) {
+  return (
+    <Suspense fallback={<MascotFallback mood={mood} size={size} onClick={onClick} />}>
+      <LazyMascot3D mood={mood} size={size} onClick={onClick} />
+    </Suspense>
+  );
+}
 
 const DAILY_GOAL_LEVELS = [
   { id: 'casual', label: 'Casual (Yengil)', minutes: '5 min / day', xp: 10 },
@@ -50,6 +60,8 @@ export default function SettingsModal({
   onToggleSound,
   dailyGoal = 20,
   onChangeDailyGoal,
+  previewAllUnits = false,
+  onTogglePreviewAllUnits,
   onOpenStore,
   onSignOut,
   onClose,
@@ -436,6 +448,25 @@ export default function SettingsModal({
                 checked={listeningExercises}
                 onChange={setListeningExercises}
                 label="Listening exercises"
+              />
+            </div>
+
+            <div className="px-4 py-3.5 flex items-center justify-between bg-[#ddf4ff]/30 dark:bg-sky-950/30">
+              <div>
+                <span className="text-base font-bold text-slate-800 dark:text-white block">
+                  {t('Dev / Preview All Units (Barcha boʻlimlarni ochish)', script)}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {t(
+                    'Test rejimi: istalgan dars va Boss Checkpoint sinovini darhol ochadi',
+                    script
+                  )}
+                </span>
+              </div>
+              <DuolingoSwitch
+                checked={Boolean(previewAllUnits)}
+                onChange={() => onTogglePreviewAllUnits && onTogglePreviewAllUnits()}
+                label="Dev / Preview All Units"
               />
             </div>
           </div>

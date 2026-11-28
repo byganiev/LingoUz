@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   Check,
   CheckCircle2,
+  Clock,
+  Crown,
   Flame,
   Gem,
   Heart,
@@ -17,8 +19,18 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import Mascot3D from './Mascot3D';
+import { MascotFallback } from './Mascot';
 import { t } from '../data/courses';
+
+const LazyMascot3D = lazy(() => import('./Mascot3D'));
+
+function Mascot3D({ mood = 'idle', size = 136, onClick = undefined }) {
+  return (
+    <Suspense fallback={<MascotFallback mood={mood} size={size} onClick={onClick} />}>
+      <LazyMascot3D mood={mood} size={size} onClick={onClick} />
+    </Suspense>
+  );
+}
 import {
   createGhostBank,
   diffCandidateWords,
@@ -211,6 +223,15 @@ export default function LessonModal({
   onClose,
 }) {
   const isPracticeMode = mode === 'practice' || Boolean(lesson?.isPractice);
+  const isBossLesson = Boolean(
+    lesson?.isBoss ||
+      mode === 'boss' ||
+      ((unit?.isBoss || (typeof unit?.number === 'number' && unit.number % 6 === 0)) &&
+        (lesson?.type === 'crown' || String(lesson?.id || '').endsWith('-boss')))
+  );
+  const initialBossSeconds = lesson?.timeLimitSeconds || 90;
+  const [bossTimeLeft, setBossTimeLeft] = useState(initialBossSeconds);
+
   const [queue, setQueue] = useState(() => [...(lesson?.challenges || [])]);
   const [currentIndex, setCurrentIndex] = useState(0);
   // 'answering' | 'correct' | 'wrong' | 'mic_off' | 'victory'
@@ -266,7 +287,19 @@ export default function LessonModal({
     setStatus('answering');
     setComboStreak(0);
     setRecycledCount(0);
+    setBossTimeLeft(lesson?.timeLimitSeconds || 90);
   }, [lesson?.id, mode]);
+
+  // Countdown timer for 6th-unit Boss Checkpoint mixed review challenges
+  useEffect(() => {
+    if (!isBossLesson || status !== 'answering' || showAudioInterstitial || confirmExit) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setBossTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isBossLesson, status, showAudioInterstitial, confirmExit]);
 
   useEffect(() => {
     if (!currentChallenge) return;
@@ -739,6 +772,24 @@ export default function LessonModal({
             </div>
           )}
 
+          {isBossLesson && (
+            <div
+              className={`px-2.5 py-1 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1.5 tabular-nums ${
+                bossTimeLeft <= 20
+                  ? 'bg-[#ffdfe0] dark:bg-rose-950/70 text-[#ff4b4b] animate-pulse'
+                  : 'bg-[#fff3d1] dark:bg-amber-500/20 text-amber-800 dark:text-[#ffc800] border border-[#ffc800]/50'
+              }`}
+            >
+              <Crown className="w-3.5 h-3.5 text-[#ffc800] fill-[#ffc800]" />
+              <span>BOSS</span>
+              <Clock className="w-3.5 h-3.5" />
+              <span>
+                {String(Math.floor(bossTimeLeft / 60)).padStart(2, '0')}:
+                {String(bossTimeLeft % 60).padStart(2, '0')}
+              </span>
+            </div>
+          )}
+
           {pendingRetriesCount > 0 && (
             <div className="animate-pop flex items-center gap-1.5 px-2.5 py-1 rounded-xl apple-glass-rose text-xs font-extrabold whitespace-nowrap">
               <RotateCcw className="w-3.5 h-3.5" />
@@ -779,6 +830,8 @@ export default function LessonModal({
               <h2 className="text-3xl font-black text-slate-800 dark:text-white">
                 {isPracticeMode
                   ? t('Mashq yakunlandi! +1 Yurak tiklandi!', script)
+                  : isBossLesson
+                  ? t('Boss Checkpoint yakunlandi! Maxsus Toj olindi!', script)
                   : t('Lesson complete! (Dars yakunlandi!)', script)}
               </h2>
 
@@ -792,6 +845,23 @@ export default function LessonModal({
                   <span>+{talliedXp} XP</span>
                 </div>
               </div>
+
+              {isBossLesson && (
+                <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+                  <div className="rounded-2xl border-2 border-[#ffc800] bg-[#fff3d1] dark:bg-amber-950/60 p-3 flex flex-col items-center gap-1">
+                    <Crown className="w-6 h-6 text-[#ffc800] fill-[#ffc800]" />
+                    <span className="text-xs font-black text-amber-950 dark:text-[#ffc800]">
+                      {t('+1 MAXSUS TOJ', script)}
+                    </span>
+                  </div>
+                  <div className="rounded-2xl border-2 border-[#1cb0f6] bg-[#ddf4ff] dark:bg-sky-950/60 p-3 flex flex-col items-center gap-1">
+                    <Gem className="w-6 h-6 text-[#1cb0f6] fill-[#1cb0f6]" />
+                    <span className="text-xs font-black text-[#1899d6] dark:text-sky-300">
+                      +50 {t('OLMOS', script)}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {isPracticeMode && (
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#ffdfe0] dark:bg-rose-950/70 text-[#ff4b4b] text-sm font-black">

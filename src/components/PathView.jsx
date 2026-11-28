@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -18,13 +18,28 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import Mascot from './Mascot';
+import Mascot, { MascotFallback } from './Mascot';
 import { TASK_MECHANICS, t } from '../data/courses';
 import { playFanfare, playTokenTap, speakText } from '../utils/audio';
 import {
   getSerpentineNodeOffset,
   buildSerpentineSvgPath,
+  getOrderedCourseLessonIds,
+  isSequentialNodeUnlocked,
+  isSequentialUnitUnlocked,
+  isBossCheckpointUnit,
+  buildBossCheckpointLesson,
 } from '../utils/engine';
+
+const LazyMascot3D = lazy(() => import('./Mascot3D'));
+
+function Mascot3D({ mood = 'idle', size = 136, onClick = undefined }) {
+  return (
+    <Suspense fallback={<MascotFallback mood={mood} size={size} onClick={onClick} />}>
+      <LazyMascot3D mood={mood} size={size} onClick={onClick} />
+    </Suspense>
+  );
+}
 
 const SHERIK_QUOTES = [
   {
@@ -310,6 +325,7 @@ export default function PathView({
   script,
   completedNodes,
   claimedChests,
+  previewAllUnits = false,
   onStartLesson,
   onClaimChest,
   onOpenGuidebook,
@@ -367,17 +383,28 @@ export default function PathView({
     setTimeout(() => setSherikMood('idle'), 2200);
   };
 
-  const allLessonNodes = [];
-  course.units.forEach((u) => {
-    u.nodes.forEach((n) => {
-      if (n.type !== 'chest') {
-        allLessonNodes.push(n.id);
-      }
-    });
-  });
+  const allLessonNodes = getOrderedCourseLessonIds(course.units);
 
   const firstActiveLessonId =
     allLessonNodes.find((id) => !completedNodes.includes(id)) || null;
+
+  // Auto-scroll smoothly to the user's current active (BOSHLASH) node when opening the Learn tab
+  useEffect(() => {
+    if (!firstActiveLessonId) return;
+    const activeUnitIndex = course.units.findIndex((u) =>
+      u.nodes.some((n) => n.id === firstActiveLessonId)
+    );
+    const scrollTimer = setTimeout(() => {
+      const el = document.getElementById(`path-node-${firstActiveLessonId}`);
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({
+          behavior: 'smooth',
+          block: activeUnitIndex > 0 ? 'center' : 'nearest',
+        });
+      }
+    }, 120);
+    return () => clearTimeout(scrollTimer);
+  }, [course.id, selectedSectionId]);
 
   useEffect(() => {
     if (prevCourseIdRef.current !== course.id) {
@@ -409,7 +436,7 @@ export default function PathView({
       }
       const el = document.getElementById(`path-node-${firstActiveLessonId}`);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       const clearTimer = setTimeout(() => {
         setJustUnlockedNodeId(null);
@@ -427,20 +454,35 @@ export default function PathView({
     return { completed, total, percent };
   };
 
-  const isNodeUnlocked = (node, unitIndex, nodeIndex) => {
-    if (unitIndex === 0 && nodeIndex === 0) return true;
-    if (completedNodes.includes(node.id)) return true;
+  const isNodeUnlocked = (node, unitIndex, nodeIndex) =>
+    isSequentialNodeUnlocked(
+      course.units,
+      completedNodes,
+      unitIndex,
+      nodeIndex,
+      previewAllUnits
+    );
 
-    if (node.type === 'chest') {
-      const unitNodes = course.units[unitIndex].nodes;
-      const prevNode = unitNodes[nodeIndex - 1];
-      return prevNode ? completedNodes.includes(prevNode.id) : true;
+  const isUnitUnlocked = (unitIndex) =>
+    isSequentialUnitUnlocked(course.units, completedNodes, unitIndex, previewAllUnits);
+
+  const handleLaunchNode = (node, unit, uIdx) => {
+    if (!node || !unit) return;
+    const isBossUnit = isBossCheckpointUnit(unit, uIdx);
+    const isBossNode = Boolean(
+      node.isBoss ||
+        String(node.id || '').endsWith('-boss') ||
+        (isBossUnit &&
+          (node.type === 'crown' ||
+            node.id ===
+              unit.nodes.filter((n) => n.type !== 'chest').slice(-1)[0]?.id))
+    );
+    if (isBossNode) {
+      const bossLesson = buildBossCheckpointLesson(unit, node, course.units, uIdx);
+      onStartLesson(bossLesson, unit);
+    } else {
+      onStartLesson(node, unit);
     }
-
-    const idxInLessons = allLessonNodes.indexOf(node.id);
-    if (idxInLessons <= 0) return true;
-    const prevLessonId = allLessonNodes[idxInLessons - 1];
-    return completedNodes.includes(prevLessonId);
   };
 
   const visibleUnits =
@@ -647,10 +689,8 @@ export default function PathView({
               const prog = getUnitProgress(unit);
               const lessonNodes = unit.nodes.filter((n) => n.type !== 'chest');
               const firstLessonNode = lessonNodes[0] || unit.nodes[0];
-              const firstNodeIdx = unit.nodes.indexOf(firstLessonNode);
-              const unitUnlocked = firstLessonNode
-                ? isNodeUnlocked(firstLessonNode, uIdx, firstNodeIdx)
-                : false;
+              const unitUnlocked = isUnitUnlocked(uIdx);
+              const isBossUnit = isBossCheckpointUnit(unit, uIdx);
 
               const targetLessonNode =
                 lessonNodes.find((n) => !completedNodes.includes(n.id)) ||
@@ -724,6 +764,14 @@ export default function PathView({
                       </button>
                     )}
 
+                    {/* Every 6th Unit Boss Checkpoint Badge */}
+                    {isBossUnit && (
+                      <span className="mb-1 px-2.5 py-0.5 rounded-lg bg-[#ffc800] text-amber-950 text-[10px] font-black uppercase tracking-wider shadow-xs inline-flex items-center gap-1">
+                        <Crown className="w-3 h-3 fill-amber-950 text-amber-950" />
+                        <span>BOSS · +50 💎</span>
+                      </span>
+                    )}
+
                     <DuolingoSkillCircle
                       unitIndex={uIdx}
                       percent={prog.percent}
@@ -739,7 +787,7 @@ export default function PathView({
                       onClick={() => {
                         playTokenTap();
                         if (isUnitSelected && unitUnlocked && targetLessonNode) {
-                          onStartLesson(targetLessonNode, unit);
+                          handleLaunchNode(targetLessonNode, unit, uIdx);
                         } else {
                           setSelectedPopoverUnitId(
                             isUnitSelected ? null : unit.id
@@ -780,8 +828,15 @@ export default function PathView({
 
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <div className="text-lg font-black leading-tight">
-                              {t('Level', script)} {prog.completed}/5
+                            <div className="text-lg font-black leading-tight flex items-center gap-2">
+                              <span>
+                                {t('Level', script)} {prog.completed}/{prog.total}
+                              </span>
+                              {isBossUnit && (
+                                <span className="px-2 py-0.5 rounded-lg bg-[#ffc800] text-amber-950 text-[10px] font-black uppercase">
+                                  BOSS CHECKPOINT
+                                </span>
+                              )}
                             </div>
                             <div className="text-sm font-semibold opacity-95">
                               {t('Lesson', script)} {prog.completed}/{prog.total} ·{' '}
@@ -796,6 +851,7 @@ export default function PathView({
                               playTokenTap();
                               setSkipTestUnit({
                                 unit,
+                                uIdx,
                                 lessonNode:
                                   lessonNodes[lessonNodes.length - 1] ||
                                   targetLessonNode,
@@ -806,6 +862,68 @@ export default function PathView({
                           >
                             <KeyRound className="w-6 h-6" />
                           </button>
+                        </div>
+
+                        {/* Sequential Unit Nodes List (Node N unlocks Node N+1; Boss node awards Crown + 50 Gems) */}
+                        <div className="space-y-1.5 pt-0.5">
+                          {unit.nodes.map((n, nIdx) => {
+                            const nodeUnlocked = isNodeUnlocked(n, uIdx, nIdx);
+                            const nodeDone =
+                              n.type === 'chest'
+                                ? claimedChests.includes(n.id)
+                                : completedNodes.includes(n.id);
+                            const isNodeBoss = Boolean(
+                              n.isBoss ||
+                                String(n.id || '').endsWith('-boss') ||
+                                (isBossUnit && n.type === 'crown')
+                            );
+
+                            return (
+                              <button
+                                key={n.id}
+                                type="button"
+                                disabled={!nodeUnlocked}
+                                onClick={() => {
+                                  if (!nodeUnlocked) return;
+                                  playTokenTap();
+                                  if (n.type === 'chest') {
+                                    onClaimChest(n);
+                                  } else {
+                                    handleLaunchNode(n, unit, uIdx);
+                                  }
+                                }}
+                                className={`w-full px-3.5 py-2 rounded-xl border border-black/15 flex items-center justify-between gap-2 text-xs font-extrabold transition-colors text-left ${
+                                  nodeUnlocked
+                                    ? 'bg-black/15 hover:bg-black/25 cursor-pointer'
+                                    : 'bg-black/5 opacity-60 cursor-not-allowed'
+                                }`}
+                              >
+                                <span className="truncate flex items-center gap-1.5">
+                                  {n.type === 'chest' ? (
+                                    <Gift className="w-3.5 h-3.5 shrink-0" />
+                                  ) : isNodeBoss ? (
+                                    <Crown className="w-3.5 h-3.5 text-[#ffc800] fill-[#ffc800] shrink-0" />
+                                  ) : nodeDone ? (
+                                    <Check className="w-3.5 h-3.5 shrink-0" />
+                                  ) : !nodeUnlocked ? (
+                                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                                  ) : (
+                                    <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                                  )}
+                                  <span className="truncate">{t(n.title, script)}</span>
+                                </span>
+                                <span className="font-mono text-[10px] shrink-0">
+                                  {nodeDone
+                                    ? t('Tugallangan', script)
+                                    : isNodeBoss
+                                    ? '+1 Toj · +50 💎'
+                                    : n.type === 'chest'
+                                    ? `+${n.gemReward || 40} 💎`
+                                    : `+${n.xpReward || 10} XP`}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
 
                         {/* Full-Width TIPS Button (Matches 9141) */}
@@ -827,7 +945,7 @@ export default function PathView({
                           onClick={() => {
                             if (!unitUnlocked || !targetLessonNode) return;
                             playTokenTap();
-                            onStartLesson(targetLessonNode, unit);
+                            handleLaunchNode(targetLessonNode, unit, uIdx);
                           }}
                           style={{ color: unitUnlocked ? textHex : '#9ca3af' }}
                           className={`w-full py-3.5 rounded-2xl bg-white border-b-4 border-black/15 text-sm font-black uppercase tracking-wider transition-transform ${
@@ -837,9 +955,14 @@ export default function PathView({
                           }`}
                         >
                           {unitUnlocked
-                            ? `${t('START', script)} +${
-                                targetLessonNode?.xpReward || 10
-                              } XP`
+                            ? isBossUnit &&
+                              (targetLessonNode?.isBoss ||
+                                String(targetLessonNode?.id || '').endsWith('-boss') ||
+                                targetLessonNode?.type === 'crown')
+                              ? `${t('BOSS SINOVINI BOSHLASH (+1 TOJ · +50 OLMOS)', script)}`
+                              : `${t('START', script)} +${
+                                  targetLessonNode?.xpReward || 10
+                                } XP`
                             : t('OLDINGI DARSNI TUGATING (LOCKED)', script)}
                         </button>
                       </div>
@@ -978,10 +1101,10 @@ export default function PathView({
                 type="button"
                 onClick={() => {
                   playTokenTap();
-                  const { unit, lessonNode } = skipTestUnit;
+                  const { unit, lessonNode, uIdx } = skipTestUnit;
                   setSkipTestUnit(null);
                   if (lessonNode) {
-                    onStartLesson(lessonNode, unit);
+                    handleLaunchNode(lessonNode, unit, uIdx);
                   }
                 }}
                 className="btn-tactile btn-cyan w-full py-4 rounded-2xl text-sm font-black uppercase tracking-wider"
@@ -1100,11 +1223,13 @@ export default function PathView({
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700/60 text-xs">
                     {course.units.map((u, uIdx) => {
                       const prog = getUnitProgress(u);
-                      const firstNode = u.nodes.find((n) => n.type !== 'chest') || u.nodes[0];
-                      const firstNodeIdx = u.nodes.indexOf(firstNode);
-                      const unitUnlocked = firstNode
-                        ? isNodeUnlocked(firstNode, uIdx, firstNodeIdx)
-                        : false;
+                      const lessonNodes = u.nodes.filter((n) => n.type !== 'chest');
+                      const targetNode =
+                        lessonNodes.find((n) => !completedNodes.includes(n.id)) ||
+                        lessonNodes[0] ||
+                        u.nodes[0];
+                      const unitUnlocked = isUnitUnlocked(uIdx);
+                      const isBossUnit = isBossCheckpointUnit(u, uIdx);
                       return (
                         <tr
                           key={u.id}
@@ -1113,6 +1238,7 @@ export default function PathView({
                           <td className="py-3 px-3.5 font-mono font-extrabold text-[#58cc02] whitespace-nowrap">
                             {String(u.number).padStart(2, '0')}-{t("Bo'lim", script)} ({prog.percent}
                             %)
+                            {isBossUnit ? ' · 👑 BOSS' : ''}
                           </td>
                           <td className="py-3 px-3.5 font-extrabold text-slate-900 dark:text-white">
                             {t(u.title, script)}
@@ -1128,7 +1254,7 @@ export default function PathView({
                                 if (!unitUnlocked) return;
                                 playTokenTap();
                                 setShowCoursePlan(false);
-                                onStartLesson(firstNode, u);
+                                handleLaunchNode(targetNode, u, uIdx);
                               }}
                               className={`btn-tactile px-3.5 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 ${
                                 unitUnlocked
