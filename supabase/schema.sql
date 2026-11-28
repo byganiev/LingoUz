@@ -82,3 +82,30 @@ create policy "Users can update their own progress"
   for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- 4. PAYMENT ORDERS TABLE (Click Up, Payme, Uzum Pay, Stripe)
+create table if not exists public.payment_orders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  item_type text not null,
+  item_id text not null,
+  billing_cycle text,
+  provider text not null,
+  amount_uzs integer not null,
+  status text not null default 'pending',
+  external_tx_id text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_payment_orders_user_id
+  on public.payment_orders (user_id, created_at desc);
+
+alter table public.payment_orders enable row level security;
+
+-- Authenticated users can view their own payment orders
+drop policy if exists "Users can view their own payment orders" on public.payment_orders;
+create policy "Users can view their own payment orders"
+  on public.payment_orders
+  for select
+  using (auth.uid() = user_id);
+

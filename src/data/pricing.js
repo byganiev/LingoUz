@@ -134,11 +134,11 @@ export const PAYMENT_METHODS = [
   },
   {
     id: 'visa_mc',
-    name: 'Visa / Mastercard',
-    tagline: 'Xalqaro valyuta va xorijdagi foydalanuvchilar',
+    name: 'Stripe · Visa / MC',
+    tagline: 'Xalqaro Stripe billing va xorijdagi kartalar',
     badgeColor: 'bg-amber-400 text-slate-950',
     inputType: 'card',
-    cashback: '3D Secure',
+    cashback: 'Stripe 3DS',
   },
 ];
 

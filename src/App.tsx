@@ -593,6 +593,7 @@ export default function App() {
           setGems((g) => g + amount);
           if (receipt?.id) setTransactions((prev) => [receipt, ...prev]);
         }}
+        userId={authUserId}
         onClose={() => setStoreOpen(false)}
       />
     </Suspense>

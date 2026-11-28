@@ -265,6 +265,30 @@ test('calculateRegeneratedHearts restores +1 heart every 4 hours up to 5 and for
   assert.equal(twentyHoursLater.msUntilNextHeart, 0);
 });
 
+test('resolveServerCatalogItem enforces server-side pricing for subscriptions, gem packs, and promo codes', async () => {
+  const { resolveServerCatalogItem } = await import('../../server/index');
+
+  const superYearly = resolveServerCatalogItem('super', 'yearly');
+  assert.ok(superYearly);
+  assert.equal(superYearly.itemType, 'subscription');
+  assert.equal(superYearly.amountUzs, 300000);
+  assert.equal(superYearly.gemsToGrant, 150);
+
+  const superMonthlyPromo = resolveServerCatalogItem('super', 'monthly', 'LINGO20');
+  assert.ok(superMonthlyPromo);
+  assert.equal(superMonthlyPromo.amountUzs, 31200); // 39000 * 0.8
+
+  const gemPack750 = resolveServerCatalogItem('gems-750');
+  assert.ok(gemPack750);
+  assert.equal(gemPack750.itemType, 'gems');
+  assert.equal(gemPack750.amountUzs, 19000);
+  assert.equal(gemPack750.gemsToGrant, 850); // 750 + 100 bonus
+
+  const invalidItem = resolveServerCatalogItem('invalid-item');
+  assert.equal(invalidItem, null);
+});
+
+
 
 
 

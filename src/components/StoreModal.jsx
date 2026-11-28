@@ -145,6 +145,7 @@ export default function StoreModal({
   onActivateSuper,
   onPurchaseGems,
   onClose,
+  userId = null,
 }) {
   const [activeTab, setActiveTab] = useState(initialTab); // 'plans' | 'gems' | 'financials'
   const [selectedPlanId, setSelectedPlanId] = useState(
@@ -167,6 +168,8 @@ export default function StoreModal({
 
   // Interactive Checkout Step State: 'select' | 'otp' | 'processing' | 'receipt'
   const [checkoutStep, setCheckoutStep] = useState('select');
+  const [checkoutMode, setCheckoutMode] = useState('sandbox'); // 'sandbox' | 'live'
+  const [isCreatingCheckout, setIsCreatingCheckout] = useState(false);
   const [pendingOrder, setPendingOrder] = useState(null);
   const [generatedOtp, setGeneratedOtp] = useState('749204');
   const [otpInput, setOtpInput] = useState('');
@@ -252,13 +255,66 @@ export default function StoreModal({
     return true;
   };
 
-  // Start OTP step for subscription plan
-  const handleInitiateSubscriptionPayment = () => {
+  // Request checkout session from backend with graceful Sandbox fallback
+  const requestBackendCheckout = async ({ itemId, cycle }) => {
+    setIsCreatingCheckout(true);
+    try {
+      const response = await fetch('/api/payments/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          itemId,
+          billingCycle: cycle,
+          provider: selectedProvider,
+          promoCode: appliedPromo?.code || undefined,
+          userId: userId || undefined,
+        }),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        return {
+          mode: data.mode === 'live' ? 'live' : 'sandbox',
+          orderId: data.orderId || `INV-${Math.floor(100000 + Math.random() * 900000)}`,
+          amountUzs: data.amountUzs,
+          checkoutUrl: data.checkoutUrl || null,
+        };
+      }
+    } catch {
+      // Static preview or offline fallback -> run Sandbox mode seamlessly
+    } finally {
+      setIsCreatingCheckout(false);
+    }
+    return {
+      mode: 'sandbox',
+      orderId: `INV-${Math.floor(100000 + Math.random() * 900000)}`,
+      amountUzs: null,
+      checkoutUrl: null,
+    };
+  };
+
+  // Start checkout / OTP step for subscription plan
+  const handleInitiateSubscriptionPayment = async () => {
     if (!validatePaymentDetails()) {
       playError();
       return;
     }
     playSuccess();
+
+    const checkout = await requestBackendCheckout({
+      itemId: currentPlan.id,
+      cycle: billingCycle,
+    });
+    setCheckoutMode(checkout.mode);
+
+    if (
+      checkout.mode === 'live' &&
+      typeof checkout.checkoutUrl === 'string' &&
+      checkout.checkoutUrl.startsWith('https://')
+    ) {
+      window.location.assign(checkout.checkoutUrl);
+      return;
+    }
+
     const code = String(Math.floor(100000 + Math.random() * 900000));
     setGeneratedOtp(code);
     setOtpInput(code); // pre-fill for immediate 1-tap convenience while remaining editable
@@ -274,7 +330,8 @@ export default function StoreModal({
 
     setPendingOrder({
       orderType: 'subscription',
-      invoiceId: `INV-${Math.floor(100000 + Math.random() * 900000)}`,
+      invoiceId: checkout.orderId,
+      mode: checkout.mode,
       planId: currentPlan.id,
       billingCycle,
       itemTitle: `${currentPlan.name} (${
@@ -282,15 +339,35 @@ export default function StoreModal({
       })`,
       provider: providerObj.name,
       maskedSource,
-      amountFormatted: formatMoney(finalUzs, finalUsd, currency),
+      amountFormatted: formatMoney(
+        checkout.amountUzs ?? finalUzs,
+        finalUsd,
+        currency
+      ),
       bonusGems: currentPlan.id === 'family' ? 300 : 150,
     });
     setCheckoutStep('otp');
   };
 
-  // Start OTP step for Gem Pack purchase
-  const handleInitiateGemPurchase = (pack) => {
+  // Start checkout / OTP step for Gem Pack purchase
+  const handleInitiateGemPurchase = async (pack) => {
     playSuccess();
+
+    const checkout = await requestBackendCheckout({
+      itemId: pack.id,
+      cycle: null,
+    });
+    setCheckoutMode(checkout.mode);
+
+    if (
+      checkout.mode === 'live' &&
+      typeof checkout.checkoutUrl === 'string' &&
+      checkout.checkoutUrl.startsWith('https://')
+    ) {
+      window.location.assign(checkout.checkoutUrl);
+      return;
+    }
+
     const code = String(Math.floor(100000 + Math.random() * 900000));
     setGeneratedOtp(code);
     setOtpInput(code);
@@ -300,11 +377,16 @@ export default function StoreModal({
     const totalGems = pack.gems + (pack.bonus || 0);
     setPendingOrder({
       orderType: 'gems',
-      invoiceId: `INV-${Math.floor(100000 + Math.random() * 900000)}`,
+      invoiceId: checkout.orderId,
+      mode: checkout.mode,
       itemTitle: `${pack.title} (+${totalGems} olmos)`,
       provider: providerObj.name,
       maskedSource: phoneInput,
-      amountFormatted: formatMoney(pack.priceUzs, pack.priceUsd, currency),
+      amountFormatted: formatMoney(
+        checkout.amountUzs ?? pack.priceUzs,
+        pack.priceUsd,
+        currency
+      ),
       gemsAdded: totalGems,
     });
     setCheckoutStep('otp');
@@ -411,9 +493,16 @@ export default function StoreModal({
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[11px] font-extrabold text-[#58cc02] uppercase tracking-wider">
-                {t("Xavfsiz Milliy va Xalqaro To'lov Terminali", script)}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-extrabold text-[#58cc02] uppercase tracking-wider">
+                  {t("Xavfsiz Milliy va Xalqaro To'lov Terminali", script)}
+                </span>
+                {checkoutMode === 'sandbox' && (
+                  <span className="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-extrabold">
+                    {t('Sandbox (Test Rejimi)', script)}
+                  </span>
+                )}
+              </div>
               <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
                 {t("LingoUz Billing & Do'kon", script)}
               </h2>
@@ -554,8 +643,11 @@ export default function StoreModal({
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5 text-xs">
-                  <div className="font-extrabold text-slate-900 dark:text-white">
-                    SMS Xabarnoma · {pendingOrder.provider}
+                  <div className="font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+                    <span>SMS Xabarnoma · {pendingOrder.provider}</span>
+                    <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[10px] font-extrabold">
+                      {t('Sandbox (Test Rejimi)', script)}
+                    </span>
                   </div>
                   <p className="text-emerald-100">
                     {t("LingoUz to'lovini tasdiqlash kodi:", script)}{' '}
@@ -1207,10 +1299,15 @@ export default function StoreModal({
 
               <button
                 type="button"
+                disabled={isCreatingCheckout}
                 onClick={handleInitiateSubscriptionPayment}
-                className="btn-tactile btn-emerald w-full py-4 rounded-2xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2"
+                className="btn-tactile btn-emerald w-full py-4 rounded-2xl text-sm sm:text-base font-extrabold flex items-center justify-center gap-2 disabled:opacity-60"
               >
-                <ShieldCheck className="w-5 h-5" />
+                {isCreatingCheckout ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-5 h-5" />
+                )}
                 <span>
                   {providerObj.name} {t('orqali hoziroq toʻlash —', script)}{' '}
                   {formatMoney(finalUzs, finalUsd, currency)}
