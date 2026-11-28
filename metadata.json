@@ -1,0 +1,6 @@
+{
+  "name": "LingoUz — Interaktiv Til O'rganish Platformasi",
+  "description": "O'zbek tilida so'zlashuvchilar uchun Sherik 3D maskoti, Jonli ovozli mashqlar va Lotin/Kirill alifbosiga ega interaktiv til o'rganish ilovasi (Ingliz, Rus, Koreys tillari).",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

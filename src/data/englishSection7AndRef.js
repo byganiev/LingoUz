@@ -1,0 +1,701 @@
+import { buildMasterEnglishUnit } from './englishCurriculumHelper';
+
+export const ENGLISH_UNITS_37_TO_42 = [
+  // ============================================================================
+  // SECTION 7: CHAMPION (CEFR C1.1 - C1.2) — UNITS 37 TO 42
+  // ============================================================================
+  buildMasterEnglishUnit({
+    num: 37,
+    cefr: 'C1.1',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Uslubiy Inversiya (Negative & Conditional Inversion)',
+    enTitle: 'Negative & Conditional Stylistic Inversion (Never Have I... / Had I Known...)',
+    description: 'Inkor va cheklovchi ravishlar gap boshiga chiqqanda so\'roq tartibining qo\'llanishi hamda "If" siz shart gaplar.',
+    grammarFocus: 'Never / Not only / No sooner + Aux + S + V; Should you / Were we to / Had I V3',
+    xpReward: 320,
+    color: 'amber',
+    explanation: `O'zbek tilida *"Hech qachon bunday manzarani ko'rmaganman"* yoki *"Faqat shundagina tushundim"* deganda fe'l joyidan qimirlamaydi. Ingliz tilining yuqori (C1) darajasida inkor yoki cheklovchi ravishlar (**Never, Rarely, Seldom, Not only, Little, Under no circumstances, No sooner... than**) gapning eng boshiga urg'u uchun chiqarilsa, egadan oldin yordamchi fe'l o'tadi (**Inversion**: **Auxiliary + Subject + Main Verb**):
+- *"Never **have I seen** such breathtaking architecture."*
+- *"Not only **did she score** the highest mark, **but she also** won a scholarship."*
+Shuningdek, shart gaplarda **If** tushirilib, **Should you need / Were they to invest / Had I known** kabi rasmiy inversiya hosil qilinadi.`,
+    patterns: [
+      { form: 'Negative Adverbial Inversion', formula: 'Never / Rarely / Seldom / Little + Aux + S + V', example: 'Never have I witnessed such dedication.', uz: 'Men hech qachon bunday fidoyilikka guvoh bo\'lmaganman.' },
+      { form: 'Not Only ... But Also & No Sooner ... Than', formula: 'Not only + Aux + S + V, but S also... | No sooner had S V3 than S V2', example: 'No sooner had we sat down than the lights went out.', uz: 'Joyimizga o\'tirishimiz bilanoq chiroqlar o\'chib qoldi.' },
+      { form: 'Conditional Inversion (Omitting "If")', formula: 'Should + S + V1 (1st) | Were + S + to V1 (2nd) | Had + S + V3 (3rd)', example: 'Had you informed us earlier, we could have reserved a seat.', uz: 'Bizga ertaroq xabar berganingizda edi, joy band qilib qo\'ya olardik.' },
+    ],
+    commonMistakes: [
+      { wrong: 'Never I have seen such a breathtaking view.', right: 'Never have I seen such a breathtaking view.', explanation: 'Inkor ravish ("Never") gap boshiga chiqqanda yordamchi fe\'l ("have") egadan ("I") oldinga o\'tishi shart.' },
+      { wrong: 'Only after the audit finished, the board approved the merger.', right: 'Only after the audit finished did the board approve the merger.', explanation: '"Only after / Only when" bilan boshlangan gapda inversiya ikkinchi (asosiy) gapda sodir bo\'ladi (did the board approve).' },
+    ],
+    vocab: [
+      { en: 'not only ... but also', ipa: '/nɒt ˈəʊnli/', pos: 'correlative', uz: 'nafaqat ... balki ... ham', exEn: 'Not only did they meet the deadline, but they also saved costs.', exUz: 'Ular nafaqat muddatga ulgurishdi, balki xarajatlarni ham tejashdi.' },
+      { en: 'no sooner ... than', ipa: '/nəʊ ˈsuːnər ... ðæn/', pos: 'correlative', uz: '...ishi bilanoq / hali ulgurmay', exEn: 'No sooner had the train arrived than it started snowing.', exUz: 'Poyezd yetib kelishi bilanoq qor yog\'a boshladi.' },
+      { en: 'hardly / scarcely ... when', ipa: '/ˈhɑːdli ... wen/', pos: 'correlative', uz: 'endi ...gan ham ediki', exEn: 'Hardly had I closed my eyes when the phone rang.', exUz: 'Ko\'zimni endi yumgan ham edimki, telefon jiringladi.' },
+      { en: 'under no circumstances', ipa: '/ˈʌndə nəʊ ˈsɜːkəmstənsɪz/', pos: 'phrase', uz: 'hech qanday holatda / aslo', exEn: 'Under no circumstances should you share your password.', exUz: 'Parolingizni hech qanday holatda boshqalarga bermasligingiz kerak.' },
+      { en: 'seldom / rarely', ipa: '/ˈseldəm/', pos: 'adv', uz: 'kamdan-kam hollarda', exEn: 'Seldom does a startup grow this rapidly.', exUz: 'Startap kamdan-kam hollarda bunchalik tez o\'sadi.' },
+      { en: 'little did (sb) know', ipa: '/ˈlɪtl dɪd nəʊ/', pos: 'phrase', uz: '(kimdir) xayoliga ham keltirmagan edi', exEn: 'Little did they know that the discovery would change history.', exUz: 'Bu kashfiyot tarixni o\'zgartirishini ular xayollariga ham keltirmagan edilar.' },
+      { en: 'only after / only when', ipa: '/ˈəʊnli ˈɑːftər/', pos: 'phrase', uz: 'faqat ...gandan keyingina', exEn: 'Only after the test did he realize his mistake.', exUz: 'Faqat testdan keyingina u xatosini tushunib yetdi.' },
+      { en: 'should you need', ipa: '/ʃʊd juː niːd/', pos: 'inversion', uz: 'mabodo sizga kerak bo\'lib qolsa', exEn: 'Should you need further details, please contact us.', exUz: 'Qo\'shimcha ma\'lumot kerak bo\'lsa, biz bilan bog\'laning.' },
+      { en: 'were we to (+ V1)', ipa: '/wɜː wiː tuː/', pos: 'inversion', uz: 'agar biz ...sak (faraziy)', exEn: 'Were we to postpone the launch, we would lose market share.', exUz: 'Agar taqdimotni kechiktirsak, bozor ulushini yo\'qotgan bo\'lardik.' },
+      { en: 'had I known', ipa: '/hæd aɪ nəʊn/', pos: 'inversion', uz: 'agar men bilganimda edi', exEn: 'Had I known the truth, I would have acted differently.', exUz: 'Haqiqatni bilganimda edi, boshqacha yo\'l tutgan bo\'lardim.' },
+      { en: 'merger', ipa: '/ˈmɜːdʒər/', pos: 'noun', uz: 'kompaniyalar birlashuvi', exEn: 'The board approved the merger unanimously.', exUz: 'Kengash birlashuvni bir ovozdan ma\'qulladi.' },
+      { en: 'benchmark', ipa: '/ˈbentʃmɑːk/', pos: 'noun', uz: 'mezon / yuqori standart ko\'rsatkich', exEn: 'The team exceeded every quality benchmark.', exUz: 'Jamoa har bir sifat ko\'rsatkichini ortig\'i bilan bajardi.' },
+    ],
+    wbUzToEn: {
+      prompt: '«U nafaqat imtihonda eng yuqori ballni to\'pladi, balki to\'liq grantni ham yutib oldi.»',
+      answer: 'Not only did she score the highest mark in the exam but she also won a full scholarship',
+      distractors: ['scored', 'does', 'than', 'when'],
+    },
+    wbEnToUz: {
+      prompt: '«Only after the independent audit was completed did the board approve the merger.»',
+      answer: 'Faqat mustaqil audit yakunlangandan keyingina kengash birlashuvni ma\'qulladi',
+      distractors: ['oldin', 'bekor', 'qildi', 'boshlangach'],
+    },
+    fillBlanks: [
+      {
+        prompt: 'No sooner ___ (we / sit) down to start the picnic ___ a sudden thunderstorm broke out.',
+        answer: 'had we sat, than',
+        options: ['had we sat, than', 'we had sat, when', 'did we sit, than', 'had we sit, when'],
+        hint: '"No sooner" har doim Past Perfect inversiyasi ("had we sat") va "than" bog\'lovchisi bilan keladi.',
+      },
+      {
+        prompt: '___ (If you had / Had you) informed us earlier, we could have reserved a seat for you.',
+        answer: 'Had you',
+        options: ['Had you', 'If had you', 'Were you', 'Should you'],
+        hint: '3-tur shart gapning "If" siz inversiya shakli: Had + Subject + V3 (Had you informed).',
+      },
+    ],
+    listen: {
+      text: 'Not only did the team meet the deadline, but they also exceeded every quality benchmark.',
+      uz: 'Jamoa nafaqat oxirgi muddatga ulgurdi, balki har bir sifat mezonini ortig\'i bilan bajardi.',
+      focus: '"Not only did the team meet..." inversiya urg\'usi.',
+    },
+    transform: {
+      sourcePrompt: '"If" bog\'lovchisini tushirib qoldirib, C1 rasmiy inversiya ("Should...") bilan qayta yozing: «If you should have any questions, please call our office.»',
+      targetAnswer: 'Should you have any questions please call our office',
+      words: ['Should', 'you', 'have', 'any', 'questions', 'please', 'call', 'our', 'office', 'If', 'had', 'were'],
+      explanation: '1-tur shart gapda "If you should..." birikmasi rasmiy inversiyada "Should you + V1" ga aylanadi.',
+    },
+  }),
+
+  buildMasterEnglishUnit({
+    num: 38,
+    cefr: 'C1.1',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Subjunktiv Mayli va Rasmiy Talablar (The Subjunctive Mood)',
+    enTitle: 'The Subjunctive Mood & Formal Mandatives (It Is Imperative That He Be...)',
+    description: 'Qonunchilik, diplomatiya va rasmiy bayonotlarda "insist/essential that + S + V1 / be V3" hamda "It\'s high time + V2" qoliplari.',
+    grammarFocus: 'insist / recommend / vital / imperative that + S + (not) + V1 (be V3) | It\'s high time + S + V2',
+    xpReward: 320,
+    color: 'amber',
+    explanation: `O'zbek tilida qat'iy talab va zarurat *"bo'lishi shart"*, *"imzolashi zarur"* kabi harakat nomi va modal so'zlar bilan yasaladi. Ingliz tilining rasmiy va huquqiy uslubida (**Mandative Subjunctive**) *insist, demand, recommend, propose, essential, vital, imperative* so'zlaridan keyingi **that** ergash gapda fe'l barcha shaxslar uchun **hech qanday qo'shimchasiz V1 (bare infinitive)** shaklida qoladi:
+- *"The legal department insisted that every employee **sign** (emas: signs) an agreement."*
+- Passivda: *"It is imperative that all instruments **be sterilized**."*
+- Inkorda (*do/does* siz!): *"...that the findings **not be** altered."*
+Bundan tashqari, **"It's high time"** (allaqachon vaqti keldi) va **"would rather + S2"** dan keyin hozirgi/kelasi ma'no uchun **Past Simple (V2)** ishlatiladi!`,
+    patterns: [
+      { form: 'Active Mandative Subjunctive', formula: 'insist / recommend / essential / vital + that + S + (not) + V1', example: 'The judge ordered that the witness enter the courtroom.', uz: 'Sudya guvohning sud zaliga kirishini buyurdi.' },
+      { form: 'Passive Mandative Subjunctive', formula: 'It is imperative / crucial + that + S + (not) + be + V3', example: 'It is imperative that the manuscripts be kept in a cool room.', uz: 'Qo\'lyozmalar salqin xonada saqlanishi o\'ta zarurdir.' },
+      { form: 'It\'s high time & Would rather (2 Subjects)', formula: 'It\'s (high) time + S + V2 | S1 + would rather + S2 + V2 / didn\'t V1', example: 'It\'s high time we took action. I\'d rather you didn\'t work late.', uz: 'Harakat qilishimizning ayni vaqti. Kechgacha ishlamasligingizni afzal ko\'rardim.' },
+    ],
+    commonMistakes: [
+      { wrong: 'It is essential that every applicant submits the form on time.', right: 'It is essential that every applicant submit the form on time.', explanation: 'Subjunctive Mood qoidasiga ko\'ra 3-shaxs birlikda ham "-s" qo\'shilmaydi ("submit").' },
+      { wrong: 'It\'s high time we take a break.', right: 'It\'s high time we took a break.', explanation: '"It\'s high time + Subject" dan keyin hozirgi zamon ma\'nosi uchun Past Simple (took) ishlatilishi shart.' },
+    ],
+    vocab: [
+      { en: 'imperative / vital', ipa: '/ɪmˈperətɪv/ /ˈvaɪtl/', pos: 'adj', uz: 'o\'ta zarur / hayotiy muhim', exEn: 'It is imperative that patient data be encrypted.', exUz: 'Bemor ma\'lumotlari shifrlanishi o\'ta zarurdir.' },
+      { en: 'mandatory / compulsory', ipa: '/ˈmændətəri/', pos: 'adj', uz: 'majburiy', exEn: 'Attendance at the safety briefing is mandatory.', exUz: 'Xavfsizlik yo\'riqnomasida qatnashish majburiydir.' },
+      { en: 'insist / demand (that)', ipa: '/ɪnˈsɪst/ /dɪˈmɑːnd/', pos: 'verb', uz: 'qat\'iy talab qilmoq', exEn: 'She insisted that her lawyer be present.', exUz: 'U o\'z advokatining ishtirok etishini qat\'iy talab qildi.' },
+      { en: 'propose / recommend', ipa: '/prəˈpəʊz/', pos: 'verb', uz: 'taklif etmoq / tavsiya qilmoq', exEn: 'The board proposed that the CEO resign.', exUz: 'Kengash bosh direktorning iste\'foga chiqishini taklif qildi.' },
+      { en: 'it\'s high time (+ V2)', ipa: '/ɪts haɪ taɪm/', pos: 'idiom', uz: '...ning allaqachon vaqti bo\'ldi', exEn: 'It\'s high time we upgraded our servers.', exUz: 'Serverlarimizni yangilashning allaqachon vaqti keldi.' },
+      { en: 'would rather (+ S2 + V2)', ipa: '/wʊd ˈrɑːðər/', pos: 'structure', uz: '(boshqa birovning) ...ishini afzal ko\'rmoq', exEn: 'I\'d rather you told me the truth right now.', exUz: 'Menga hozir haqiqatni aytishingizni afzal ko\'rardim.' },
+      { en: 'confidentiality', ipa: '/ˌkɒnfɪˌdenʃiˈæləti/', pos: 'noun', uz: 'maxfiylik', exEn: 'Every consultant signed a confidentiality agreement.', exUz: 'Har bir maslahatchi maxfiylik shartnomasini imzoladi.' },
+      { en: 'sterilize', ipa: '/ˈsterəlaɪz/', pos: 'verb', uz: 'sterilizatsiya qilmoq / zararsizlantirmoq', exEn: 'All surgical instruments must be sterilized.', exUz: 'Barcha jarrohlik asboblari sterilizatsiya qilinishi shart.' },
+      { en: 'climate-controlled', ipa: '/ˈklaɪmət kənˈtrəʊld/', pos: 'adj', uz: 'harorati/iqlimi nazorat qilinadigan', exEn: 'Fragile artifacts are stored in a climate-controlled vault.', exUz: 'Nozik ashyolar iqlimi nazorat qilinadigan omborda saqlanadi.' },
+      { en: 'alter / tamper with', ipa: '/ˈɔːltər/', pos: 'verb', uz: 'o\'zgartirmoq / tegmoq', exEn: 'It is crucial that the evidence not be altered.', exUz: 'Dalillar o\'zgartirilmasligi o\'ta muhimdir.' },
+      { en: 'suffice it to say', ipa: '/səˈfaɪs ɪt tə seɪ/', pos: 'idiom', uz: 'shuni aytish kifoyaki', exEn: 'Suffice it to say, the negotiations were successful.', exUz: 'Shuni aytish kifoyaki, muzokaralar muvaffaqiyatli o\'tdi.' },
+      { en: 'be that as it may', ipa: '/biː ðæt æz ɪt meɪ/', pos: 'idiom', uz: 'shunday bo\'lsa-da / nima bo\'lganda ham', exEn: 'Be that as it may, we cannot change the contract.', exUz: 'Shunday bo\'lsa-da, biz shartnomani o\'zgartira olmaymiz.' },
+    ],
+    wbUzToEn: {
+      prompt: '«Yuridik bo\'lim har bir xodim maxfiylik shartnomasini imzolashini qat\'iy talab qildi.»',
+      answer: 'The legal department insisted that every employee sign a confidentiality agreement',
+      distractors: ['signs', 'signed', 'to', 'signing'],
+    },
+    wbEnToUz: {
+      prompt: '«It is imperative that the fragile manuscripts be stored in a climate-controlled room.»',
+      answer: 'Nozik qo\'lyozmalar iqlimi nazorat qilinadigan xonada saqlanishi o\'ta zarurdir',
+      distractors: ['saqlaydi', 'oddiy', 'mumkin', 'kitoblar'],
+    },
+    fillBlanks: [
+      {
+        prompt: 'The judge ordered that the witness ___ (enter / enters) the courtroom immediately.',
+        answer: 'enter',
+        options: ['enter', 'enters', 'entered', 'to enter'],
+        hint: '"ordered that + Subject" dan keyin Subjunctive Mood (qo\'shimchasiz V1: enter) ishlatiladi.',
+      },
+      {
+        prompt: 'It is high time we ___ (take) action, and I would rather you ___ (not / work) so late tonight.',
+        answer: 'took, didn\'t work',
+        options: ['took, didn\'t work', 'take, don\'t work', 'taken, wouldn\'t work', 'will take, not work'],
+        hint: '"It\'s high time" va "would rather + you" dan keyin Past Simple (took, didn\'t work) keladi.',
+      },
+    ],
+    listen: {
+      text: 'It is essential that the committee be independent and that its findings not be altered.',
+      uz: 'Qo\'mitaning mustaqil bo\'lishi va uning xulosalari o\'zgartirilmasligi o\'ta muhimdir.',
+      focus: '"be independent" va "not be altered" — Subjunctive Moodning tasdiq hamda inkor shakllari.',
+    },
+    transform: {
+      sourcePrompt: 'Gapni "It is imperative that..." va Passive Subjunctive ("be + V3") bilan qayta yozing: «All surgical instruments must be sterilized immediately.»',
+      targetAnswer: 'It is imperative that all surgical instruments be sterilized immediately',
+      words: ['It', 'is', 'imperative', 'that', 'all', 'surgical', 'instruments', 'be', 'sterilized', 'immediately', 'are', 'must', 'to'],
+      explanation: '"It is imperative that + Subject" dan keyin "must/are" emas, balki "be sterilized" (Subjunctive Passive) ishlatiladi.',
+    },
+  }),
+
+  buildMasterEnglishUnit({
+    num: 39,
+    cefr: 'C1.1',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Akademik Ehtiyotkorlik va Otlashtirish (Hedging & Nominalization)',
+    enTitle: 'Academic Hedging, Epistemic Stance & Nominalization',
+    description: 'Ilmiy va tahliliy matnlarda mutlaq da\'volardan qochish ("appear to indicate", "arguably") hamda fe\'lli gaplarni otli birikmaga (Nominalization) aylantirish.',
+    grammarFocus: 'tend to / appear to indicate / arguably | Nominalization (The rapid implementation of X led to Y)',
+    xpReward: 330,
+    color: 'amber',
+    explanation: `Ilmiy va tahliliy ingliz tilida (IELTS Writing Task 2, ilmiy maqolalar) 100% keskin gapirish (*"This proves that..."*) zaif uslub hisoblanadi. Buning o'rniga **Academic Hedging** (ehtiyotkor ilmiy ohang: *appear to indicate, tend to suggest, arguably, to a large extent*) qo'llanadi.
+Ikkinchi C1 mahorati — **Nominalization** (Otlashtirish): fe'l va sifatdagi ma'noni ot birikmasiga ko'chirish orqali matnni akademik zichlikka olib chiqish:
+- Oddiy (B1): *"Because the government invested heavily in roads, trade grew fast."*
+- C1 Nominalization: *"The government's **heavy investment** in infrastructure **led to rapid trade growth**."*`,
+    patterns: [
+      { form: 'Epistemic Hedging Verbs', formula: 'The data + appear / seem / tend + to indicate / suggest + that...', example: 'The preliminary data appear to indicate that the new curriculum enhances retention.', uz: 'Dastlabki ma\'lumotlar yangi o\'quv dasturi eslab qolishni kuchaytirishini ko\'rsatayotganga o\'xshaydi.' },
+      { form: 'Clause-to-Noun Nominalization', formula: 'The + Adjective + Nominalized Noun + of + X + led to / resulted in + Y', example: 'The rapid adoption of digital banking led to a reduction in costs.', uz: 'Raqamli bank xizmatlarining tez ommalashuvi xarajatlarning qisqarishiga olib keldi.' },
+      { form: 'Causal Academic Verbs', formula: 'X + stems from / arises from (cause) | X + results in / gives rise to (effect)', example: 'Many communication errors stem from cultural misunderstandings.', uz: 'Ko\'plab muloqot xatolari madaniy tushunmovchiliklardan kelib chiqadi.' },
+    ],
+    commonMistakes: [
+      { wrong: 'This survey proves 100% that everyone prefers working from home.', right: 'This survey appears to suggest that a majority of employees prefer flexible work.', explanation: 'Akademik uslubda mutlaq so\'zlar ("proves 100%", "everyone") o\'rniga hedging ("appears to suggest", "a majority") ishlatiladi.' },
+      { wrong: 'The problem was resulted from poor planning.', right: 'The problem resulted from / stemmed from poor planning.', explanation: '"Result from" va "stem from" o\'timsiz fe\'llar bo\'lib, majhul nisbatda (was resulted) ishlatilmaydi.' },
+    ],
+    vocab: [
+      { en: 'appear / seem to indicate', ipa: '/əˈpɪə tə ˈɪndɪkeɪt/', pos: 'phrase', uz: 'ko\'rsatayotganga o\'xshaydi (ilmiy)', exEn: 'Initial trials appear to indicate high efficacy.', exUz: 'Dastlabki sinovlar yuqori samaradorlikni ko\'rsatmoqda.' },
+      { en: 'tend to (+ V1)', ipa: '/tend tuː/', pos: 'verb', uz: 'moyil bo\'lmoq / odatda ...moq', exEn: 'Bilingual learners tend to adapt faster to new tasks.', exUz: 'Ikki tilli o\'rganuvchilar yangi vazifalarga tezroq moslashishga moyil bo\'ladilar.' },
+      { en: 'arguably / plausibly', ipa: '/ˈɑːɡjuəbli/', pos: 'adv', uz: 'ehtimol / asosli ravishda aytish mumkinki', exEn: 'Samarkand is arguably the cultural jewel of the Silk Road.', exUz: 'Samarqandni asosli ravishda Ipak yo\'lining madaniy gavhari deyish mumkin.' },
+      { en: 'to a large extent', ipa: '/tə ə lɑːdʒ ɪkˈstent/', pos: 'phrase', uz: 'katta darajada / ko\'p jihatdan', exEn: 'Success depends to a large extent on preparation.', exUz: 'Muvaffaqiyat ko\'p jihatdan tayyorgarlikka bog\'liq.' },
+      { en: 'adoption / implementation', ipa: '/əˈdɒpʃn/', pos: 'noun', uz: 'ommalashuv / qabul qilinish', exEn: 'The widespread adoption of solar power reduced emissions.', exUz: 'Quyosh energiyasining keng ommalashuvi chiqindilarni kamaytirdi.' },
+      { en: 'retention', ipa: '/rɪˈtenʃn/', pos: 'noun', uz: 'xotirada saqlab qolish', exEn: 'Spaced repetition improves long-term vocabulary retention.', exUz: 'Oraliqli takrorlash so\'zlarni uzoq muddat eslab qolishni yaxshilaydi.' },
+      { en: 'stem from / arise from', ipa: '/stem frɒm/', pos: 'phrasal v', uz: '...dan kelib chiqmoq (sababdan)', exEn: 'His fluency stems from years of daily practice.', exUz: 'Uning ravonligi yillar davomidagi kunlik mashqlardan kelib chiqadi.' },
+      { en: 'result in / give rise to', ipa: '/rɪˈzʌlt ɪn/', pos: 'phrasal v', uz: '...ga olib kelmoq (oqibatga)', exEn: 'The reform resulted in higher productivity.', exUz: 'Islohot yuqoriroq unumdorlikka olib keldi.' },
+      { en: 'empirical / preliminary', ipa: '/ɪmˈpɪrɪkl/', pos: 'adj', uz: 'tajribaga asoslangan / dastlabki', exEn: 'We need empirical evidence to test the hypothesis.', exUz: 'Gipotezani tekshirish uchun bizga empirik dalillar kerak.' },
+      { en: 'correlation (between)', ipa: '/ˌkɒrəˈleɪʃn/', pos: 'noun', uz: 'o\'zaro bog\'liqlik', exEn: 'There is a strong correlation between sleep and focus.', exUz: 'Uyqu va diqqat o\'rtasida kuchli bog\'liqlik mavjud.' },
+      { en: 'reduction / decline (in)', ipa: '/rɪˈdʌkʃn/', pos: 'noun', uz: 'qisqarish / pasayish', exEn: 'Automation led to a sharp reduction in errors.', exUz: 'Avtomatlashtirish xatolarning keskin qisqarishiga olib keldi.' },
+      { en: 'enhance / facilitate', ipa: '/ɪnˈhɑːns/', pos: 'verb', uz: 'yaxshilamoq / osonlashtirmoq', exEn: 'Clear visuals facilitate comprehension.', exUz: 'Aniq tasvirlar tushunishni osonlashtiradi.' },
+    ],
+    wbUzToEn: {
+      prompt: '«Dastlabki ma\'lumotlar yangi o\'quv dasturi xotirada saqlab qolishni sezilarli darajada kuchaytirishini ko\'rsatmoqda.»',
+      answer: 'The preliminary data appear to indicate that the new curriculum significantly enhances retention',
+      distractors: ['proves', 'enhancing', 'to', 'appeared'],
+    },
+    wbEnToUz: {
+      prompt: '«The rapid adoption of digital banking has led to a significant reduction in transaction costs.»',
+      answer: 'Raqamli bank xizmatlarining tez ommalashuvi tranzaksiya xarajatlarining sezilarli qisqarishiga olib keldi',
+      distractors: ['oshishiga', 'sekin', 'kelib', 'chiqdi'],
+    },
+    fillBlanks: [
+      {
+        prompt: 'Recent studies ___ (appear / prove) to suggest that bilingualism may delay cognitive aging.',
+        answer: 'appear',
+        options: ['appear', 'prove', 'are appearing', 'must'],
+        hint: 'Ilmiy ehtiyotkorlik (hedging) uchun "appear to suggest" birikmasi ishlatiladi.',
+      },
+      {
+        prompt: 'Many logistical delays ___ (stem from / result in) poor communication between regional warehouses.',
+        answer: 'stem from',
+        options: ['stem from', 'result in', 'lead to', 'give rise to'],
+        hint: 'Kechikishlar yomon aloqadan "kelib chiqadi" (sababni ko\'rsatish uchun: stem from).',
+      },
+    ],
+    listen: {
+      text: 'Broadly speaking, the empirical findings appear to support a strong correlation between bilingualism and executive control.',
+      uz: 'Umuman olganda, empirik natijalar ikki tillilik va ijro nazorati o\'rtasida kuchli bog\'liqlik borligini tasdiqlayotganga o\'xshaydi.',
+      focus: '"Broadly speaking", "empirical findings", "appear to support" C1 akademik nutq ohangi.',
+    },
+    transform: {
+      sourcePrompt: 'Fe\'lli gapni Nominalization (otlashtirilgan C1 gap) ga aylantiring: «Because the government invested heavily in infrastructure, trade grew rapidly.»',
+      targetAnswer: 'The government\'s heavy investment in infrastructure led to rapid trade growth',
+      words: ['The', 'government\'s', 'heavy', 'investment', 'in', 'infrastructure', 'led', 'to', 'rapid', 'trade', 'growth', 'invested', 'grew', 'because'],
+      explanation: '"invested heavily" -> "heavy investment"; "trade grew rapidly" -> "rapid trade growth".',
+    },
+  }),
+
+  buildMasterEnglishUnit({
+    num: 40,
+    cefr: 'C1.2',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Frazeologizmlar va Diplomatik Pragmatika (Idioms & Pragmatics)',
+    enTitle: 'Idiomatic Mastery, Metaphorical Collocations & Pragmatic Nuance',
+    description: 'Xalqaro muzokaralarda va C1 suhbatlarda ishlatiladigan barqaror idiomalar ("cut corners", "weather the storm") hamda muloyim e\'tiroz bildirish.',
+    grammarFocus: 'C1 Business/Academic Idioms & Diplomatic Softeners (With all due respect, room for improvement)',
+    xpReward: 340,
+    color: 'amber',
+    explanation: `C1 darajada so'zlashuv va muzokaralarda to'g'ridan-to'g'ri, qo'pol tanqid (*"Your design is bad"*) o'rniga **Diplomatic Pragmatics** (*"There is still some room for improvement in the slide design"*) va obrazli **Idiomatic Collocations** qo'llanadi:
+- **cut corners**: pul yoki vaqtni tejayman deb sifatdan voz kechmoq (qo'l uchida qilmoq).
+- **a double-edged sword**: ikki uchi keskir qilich (ham foydali, ham xavfli narsa).
+- **see eye to eye / be on the same page**: fikri bir joydan chiqmoq / hamfikr bo'lmoq.
+- **weather the storm**: qiyin inqirozdan eson-omon o'tib olmoq.`,
+    patterns: [
+      { form: 'Metaphorical Idioms in Context', formula: 'cut corners (on) | weather the storm | take (sth) for granted', example: 'We must never cut corners on safety.', uz: 'Xavfsizlik masalasida hech qachon sifatdan tejab qo\'l uchida ish qilmasligimiz kerak.' },
+      { form: 'Consensus & Alignment Idioms', formula: 'be on the same page | see eye to eye (with sb on sth)', example: 'Before signing, let\'s make sure we are on the same page.', uz: 'Imzolashdan oldin bir-birimizni to\'liq tushunganimizga (hamfikrligimizga) ishonch hosil qilaylik.' },
+      { form: 'Diplomatic Constructive Feedback', formula: 'With all due respect... | While X is strong, there is room for improvement in Y', example: 'While your pitch is clear, there is room for improvement in the financials.', uz: 'Taqdimotingiz tushunarli bo\'lsa-da, moliyaviy qismni hali yanada yaxshilash mumkin.' },
+    ],
+    commonMistakes: [
+      { wrong: 'We are in the same page regarding the budget.', right: 'We are on the same page regarding the budget.', explanation: 'Ushbu idiomada har doim "on" predlogi ishlatiladi: "be ON the same page".' },
+      { wrong: 'We should weigh the pros and contrast.', right: 'We should weigh the pros and cons.', explanation: 'Barqaror juftlik "pros and cons" (ijobiy va salbiy tomonlar) bo\'lib, o\'zgartirilmaydi.' },
+    ],
+    vocab: [
+      { en: 'a double-edged sword', ipa: '/ə ˈdʌbl edʒd sɔːd/', pos: 'idiom', uz: 'ikki uchi keskir qilich (ham foydali, ham zararli)', exEn: 'Automation is a double-edged sword for the labor market.', exUz: 'Avtomatlashtirish mehnat bozori uchun ikki uchi keskir qilichdir.' },
+      { en: 'cut corners', ipa: '/kʌt ˈkɔːnəz/', pos: 'idiom', uz: 'tejayman deb sifatni tushirmoq / qo\'l uchida qilmoq', exEn: 'If you cut corners on code quality, bugs will multiply.', exUz: 'Kod sifatida qo\'l uchida ish qilsangiz, xatolar ko\'payib ketadi.' },
+      { en: 'see eye to eye', ipa: '/siː aɪ tuː aɪ/', pos: 'idiom', uz: 'fikri bir joydan chiqmoq', exEn: 'The two partners don\'t always see eye to eye.', exUz: 'Ikki hamkorning fikri har doim ham bir joydan chiqavermaydi.' },
+      { en: 'be on the same page', ipa: '/biː ɒn ðə seɪm peɪdʒ/', pos: 'idiom', uz: 'hamfikr bo\'lmoq / birdek tushunmoq', exEn: 'Let\'s hold a quick call to ensure we\'re on the same page.', exUz: 'Hamfikr ekanimizga ishonch hosil qilish uchun qisqa qo\'ng\'iroqlashib olaylik.' },
+      { en: 'by and large', ipa: '/baɪ ænd lɑːdʒ/', pos: 'idiom', uz: 'umuman olganda / asosiy jihatdan', exEn: 'By and large, the conference was a great success.', exUz: 'Umuman olganda, anjuman juda muvaffaqiyatli o\'tdi.' },
+      { en: 'pros and cons', ipa: '/prəʊz ænd kɒnz/', pos: 'idiom', uz: 'ijobiy va salbiy tomonlar', exEn: 'We weighed the pros and cons of expanding abroad.', exUz: 'Xorijga kengayishning ijobiy va salbiy tomonlarini taroziga soldik.' },
+      { en: 'weather the storm', ipa: '/ˈweðə ðə stɔːm/', pos: 'idiom', uz: 'inqirozdan / qiyinchilikdan omon o\'tib olmoq', exEn: 'Strong cash reserves helped the firm weather the storm.', exUz: 'Kuchli pul zaxiralari firmaga inqirozdan o\'tib olishga yordam berdi.' },
+      { en: 'room for improvement', ipa: '/ruːm fɔːr ɪmˈpruːvmənt/', pos: 'idiom', uz: 'yaxshilash kerak bo\'lgan jihatlar', exEn: 'There is still some room for improvement in speed.', exUz: 'Tezlik borasida hali yaxshilash mumkin bo\'lgan jihatlar bor.' },
+      { en: 'take for granted', ipa: '/teɪk fɔː ˈɡrɑːntɪd/', pos: 'idiom', uz: 'odatiy hol deb qabul qilmoq / qadriga yetmaslik', exEn: 'Never take clean water and peace for granted.', exUz: 'Toza suv va tinchlikni hech qachon o\'z-o\'zidan bo\'ladigan hol deb bilmang.' },
+      { en: 'once in a blue moon', ipa: '/wʌns ɪn ə bluː muːn/', pos: 'idiom', uz: 'juda kamdan-kam / yilda bir marta', exEn: 'It snows in the desert only once in a blue moon.', exUz: 'Cho\'lda juda kamdan-kam hollardagina qor yog\'adi.' },
+      { en: 'go the extra mile', ipa: '/ɡəʊ ði ˈekstrə maɪl/', pos: 'idiom', uz: 'kutilganidan ham ortiq harakat qilmoq', exEn: 'Our support team always goes the extra mile for clients.', exUz: 'Qo\'llab-quvvatlash jamoamiz mijozlar uchun doim kutilganidan ortiq harakat qiladi.' },
+      { en: 'jeopardize', ipa: '/ˈdʒepədaɪz/', pos: 'verb', uz: 'xavf ostiga qo\'ymoq', exEn: 'Rushing now could jeopardize the entire launch.', exUz: 'Hozir shoshilish butun taqdimotni xavf ostiga qo\'yishi mumkin.' },
+    ],
+    wbUzToEn: {
+      prompt: '«Sifat borasida hech qachon qo\'l uchida ish qilmasligimiz kerak; umuman olganda, mijozlar uzoq muddatli ishonchlilikni qadrlashadi.»',
+      answer: 'We must never cut corners on quality by and large customers value long-term reliability',
+      distractors: ['edges', 'in', 'short', 'taken'],
+    },
+    wbEnToUz: {
+      prompt: '«Although the two directors didn\'t always see eye to eye, they weathered the storm together.»',
+      answer: 'Ikki direktorning fikri har doim ham bir joydan chiqmagan bo\'lsa-da ular inqirozdan birgalikda o\'tib oldilar',
+      distractors: ['ko\'zma-ko\'z', 'bo\'rondan', 'ajralishdi', 'uchrashmadi'],
+    },
+    fillBlanks: [
+      {
+        prompt: 'Before we weigh the ___ (pros and cons / ups and outs), let\'s make sure everyone is ___ (on / in) the same page.',
+        answer: 'pros and cons, on',
+        options: ['pros and cons, on', 'pros and cons, in', 'ups and downs, at', 'ins and outs, to'],
+        hint: '"pros and cons" va "be ON the same page" barqaror C1 iboralaridir.',
+      },
+      {
+        prompt: 'Many people take high-speed internet for ___ (granted / guarantee) until the connection drops.',
+        answer: 'granted',
+        options: ['granted', 'guarantee', 'given', 'grounded'],
+        hint: '"take something for granted" — bor narsaning qadriga yetmaslik / odatiy hol deb bilish.',
+      },
+    ],
+    listen: {
+      text: 'With all due respect, cutting corners at this stage could jeopardize the entire launch.',
+      uz: 'Hurmatimni saqlagan holda aytamanki, ushbu bosqichda sifatdan tejash butun taqdimotni xavf ostiga qo\'yishi mumkin.',
+      focus: '"With all due respect" diplomatik yumshatuvchisi va "cutting corners" idiomasi.',
+    },
+    transform: {
+      sourcePrompt: 'Qo\'pol tanqidni "room for improvement" qatnashgan diplomatik C1 gapga aylantiring: «Your presentation covers the key points, but the slide design needs to be better.»',
+      targetAnswer: 'While your presentation covers the key points there is still some room for improvement in the slide design',
+      words: ['While', 'your', 'presentation', 'covers', 'the', 'key', 'points', 'there', 'is', 'still', 'some', 'room', 'for', 'improvement', 'in', 'the', 'slide', 'design', 'bad', 'place'],
+      explanation: 'Diplomatik tilda "needs to be better" o\'rniga "there is still some room for improvement in..." ishlatiladi.',
+    },
+  }),
+
+  buildMasterEnglishUnit({
+    num: 41,
+    cefr: 'C1.2',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Matn Uyushqoqligi: Ellipsis va Olmoshli Almashtirish (Cohesion)',
+    enTitle: 'Cohesive Ellipsis, Substitution & Discourse Architecture (That of, Do So, The Latter)',
+    description: 'So\'z takrorining oldini olish uchun "that of / those of", fe\'lni "do so" bilan almashtirish hamda "the former / the latter".',
+    grammarFocus: 'that of (sg) / those of (pl) | do so / doing so | if so / if not | the former / the latter',
+    xpReward: 340,
+    color: 'amber',
+    explanation: `O'zbek tilida *"Toshkentning aholisi Samarqandnikidan ko'p"* deyish uchun ikkinchi otga **-niki (-ning + -i)** qo'shimchasi qo'shiladi. Ingliz tilida *"Tashkent's population is larger than Samarkand"* deyish qo'pol mantiqiy xato (chunki aholini shaharning o'zi bilan solishtirib bo'lmaydi!). Takrordan qochib, mantiqiy aniqlikni saqlash uchun:
+- Birlikdagi ot o'rniga **that of**: *"The population of Tashkent is larger than **that of** Samarkand."*
+- Ko'plikdagi ot o'rniga **those of**: *"The streets of modern Tashkent are wider than **those of** the 19th century."*
+- Oldingi fe'l birikmasini takrorlamaslik uchun **do so / doing so / done so** ishlatiladi.
+- Ikki narsadan birinchisi **the former**, ikkinchisi **the latter** deyiladi.`,
+    patterns: [
+      { form: 'Nominal Substitution (That of / Those of)', formula: 'Singular Noun ... than that of Y | Plural Noun ... than those of Y', example: 'The speed of this chip is twice as high as that of the previous model.', uz: 'Ushbu yangi chipning tezligi oldingi modelnikidan ikki baravar yuqori.' },
+      { form: 'Verbal Substitution (Do so)', formula: 'Clause 1 (Action), and S + aux + do so / doing so / done so', example: 'She promised to submit the audit by Friday, and she did so.', uz: 'U auditni jumagacha topshirishga va\'da berdi va shunday qildi ham.' },
+      { form: 'Clausal Substitution & Reference', formula: 'the former (1st) / the latter (2nd) | I believe so / I hope not', example: 'We offered a refund or a replacement; the client chose the latter.', uz: 'Biz pulni qaytarishni yoki almashtirib berishni taklif qildik; mijoz ikkinchisini tanladi.' },
+    ],
+    commonMistakes: [
+      { wrong: 'The climate of Uzbekistan is much drier than Great Britain.', right: 'The climate of Uzbekistan is much drier than that of Great Britain.', explanation: 'Iqlimni davlat bilan emas, davlatning iqlimi ("that of Great Britain") bilan solishtirish shart.' },
+      { wrong: 'Will the flight be cancelled? — I don\'t hope so.', right: 'Will the flight be cancelled? — I hope not.', explanation: '"Hope" va "be afraid" fe\'llari bilan inkor javob "I hope not / I\'m afraid not" shaklida yasaladi.' },
+    ],
+    vocab: [
+      { en: 'that of / those of', ipa: '/ðæt ɒv/ /ðəʊz ɒv/', pos: 'pronoun', uz: '...niki (birlikda / ko\'plikda)', exEn: 'Our results are consistent with those of earlier studies.', exUz: 'Bizning natijalarimiz avvalgi tadqiqotlarniki bilan mos keladi.' },
+      { en: 'do so / doing so', ipa: '/duː səʊ/', pos: 'phrase', uz: 'shunday qilmoq (fe\'l takrori o\'rniga)', exEn: 'Users wishing to cancel may do so at any time.', exUz: 'Bekor qilishni istagan foydalanuvchilar buni istalgan vaqtda qilishlari mumkin.' },
+      { en: 'the former / the latter', ipa: '/ðə ˈfɔːmər/ /ðə ˈlætər/', pos: 'noun phrase', uz: 'birinchisi / ikkinchisi (oxirgisi)', exEn: 'Between tea and coffee, I prefer the former.', exUz: 'Choy va qahva orasidan men birinchisini (choyni) afzal ko\'raman.' },
+      { en: 'if so / if not', ipa: '/ɪf səʊ/ /ɪf nɒt/', pos: 'phrase', uz: 'agar shunday bo\'lsa / aks holda', exEn: 'Are you attending the summit? If so, let\'s travel together.', exUz: 'Sammitga boryapsizmi? Agar shunday bo\'lsa, birga ketaylik.' },
+      { en: 'I hope not / I suppose so', ipa: '/aɪ həʊp nɒt/', pos: 'phrase', uz: 'unday bo\'lmas deb umid qilaman / shunday deb o\'ylayman', exEn: 'Is it going to rain? — I hope not.', exUz: 'Yomg\'ir yog\'armikan? — Yo\'q deb umid qilaman.' },
+      { en: 'respectively', ipa: '/rɪˈspektɪvli/', pos: 'adv', uz: 'mos ravishda / ketma-ketlikda', exEn: 'Tashkent and Samarkand scored 95 and 92 points respectively.', exUz: 'Toshkent va Samarqand mos ravishda 95 va 92 ball to\'pladi.' },
+      { en: 'vice versa', ipa: '/ˌvaɪs ˈvɜːsə/', pos: 'adv', uz: 'va aksincha', exEn: 'We translate from Uzbek into English and vice versa.', exUz: 'Biz o\'zbek tilidan ingliz tiliga va aksincha tarjima qilamiz.' },
+      { en: 'namely', ipa: '/ˈneɪmli/', pos: 'adv', uz: 'ya\'ni / aynan aytganda', exEn: 'Two cities stood out, namely Bukhara and Khiva.', exUz: 'Ikki shahar, ya\'ni Buxoro va Xiva alohida ajralib turdi.' },
+      { en: 'hence / thus', ipa: '/hens/ /ðʌs/', pos: 'adv', uz: 'shu bois / demak', exEn: 'The bridge is under repair; hence the traffic delay.', exUz: 'Ko\'prik ta\'mirlanmoqda; tirbandlikning sababi shunda.' },
+      { en: 'subsequent / prior', ipa: '/ˈsʌbsɪkwənt/', pos: 'adj', uz: 'keyingi / oldingi', exEn: 'Subsequent events confirmed our prediction.', exUz: 'Keyingi voqealar bashoratimizni tasdiqladi.' },
+      { en: 'counterpart', ipa: '/ˈkaʊntəpɑːt/', pos: 'noun', uz: 'hamkasb / muqobil (boshqa tomondagi)', exEn: 'The minister met with his foreign counterpart.', exUz: 'Vazir xorijlik hamkasbi bilan uchrashdi.' },
+      { en: 'surpass', ipa: '/səˈpɑːs/', pos: 'verb', uz: 'ortda qoldirmoq / o\'zib ketmoq', exEn: 'Quarter-four sales surpassed all expectations.', exUz: 'To\'rtinchi chorak savdosi barcha kutgan natijalardan oshib ketdi.' },
+    ],
+    wbUzToEn: {
+      prompt: '«Ushbu yangi chipning ishlash tezligi oldingi modelnikidan ikki baravar yuqori.»',
+      answer: 'The processing speed of this new chip is twice as high as that of the previous model',
+      distractors: ['those', 'which', 'it', 'higher'],
+    },
+    wbEnToUz: {
+      prompt: '«We offered both a refund and a replacement; the client chose the latter.»',
+      answer: 'Biz ham pulni qaytarishni ham almashtirib berishni taklif qildik mijoz ikkinchisini tanladi',
+      distractors: ['birinchisini', 'ikkisidan', 'voz', 'kechdi'],
+    },
+    fillBlanks: [
+      {
+        prompt: 'The salaries of software engineers in FinTech are generally higher than ___ (that / those) of traditional retail sectors.',
+        answer: 'those',
+        options: ['those', 'that', 'these', 'them'],
+        hint: 'Solishtirilayotgan ot ko\'plikda ("The salaries") bo\'lgani uchun "those of" ishlatiladi.',
+      },
+      {
+        prompt: 'The board asked the CEO to reduce operating expenses, and he promised to ___ (do so / do it so) before June.',
+        answer: 'do so',
+        options: ['do so', 'do it so', 'make so', 'doing so'],
+        hint: 'Oldingi fe\'l birikmasini ("reduce operating expenses") almashtirish uchun "to do so" ishlatiladi.',
+      },
+    ],
+    listen: {
+      text: 'The economic output of the region has surpassed that of the previous decade, and exports are expected to do so as well.',
+      uz: 'Mintaqaning iqtisodiy ishlab chiqarish hajmi o\'tgan o\'n yillikdagidan o\'zib ketdi va eksport ham xuddi shunday bo\'lishi kutilmoqda.',
+      focus: '"that of" (nominal substitution) va "to do so" (verbal substitution) uyg\'unligi.',
+    },
+    transform: {
+      sourcePrompt: '"the streets" so\'zining takrorini "those of" bilan almashtirib qayta yozing: «The streets of modern Tashkent are much wider than the streets of the 19th century.»',
+      targetAnswer: 'The streets of modern Tashkent are much wider than those of the 19th century',
+      words: ['The', 'streets', 'of', 'modern', 'Tashkent', 'are', 'much', 'wider', 'than', 'those', 'of', 'the', '19th', 'century', 'that', 'them'],
+      explanation: 'Ko\'plikdagi "the streets" takrorlanmasligi uchun "those of" ishlatiladi.',
+    },
+  }),
+
+  buildMasterEnglishUnit({
+    num: 42,
+    cefr: 'C1.2',
+    sectionId: 'sec-7',
+    sectionTitle: '7-Bo\'lim: Champion (C1.1 — C1.2)',
+    title: 'Notiqlik San\'ati, Diplomatik Sintez va C1 Cho\'qqisi',
+    enTitle: 'Executive Rhetoric, Diplomatic Synthesis & C1 Mastery',
+    description: 'Qo\'sh qiyosiy daraja (The more..., the more...), murosali raddiya (Granted / While it is true that...) va C1 yakuniy sintezi.',
+    grammarFocus: 'The + comparative ..., the + comparative ... | Granted / While it is true that..., ... | may well + V1',
+    xpReward: 350,
+    color: 'amber',
+    explanation: `Tabriklaymiz — siz kursning yakuniy **42-bo'limiga (CEFR C1.2)** yetib keldingiz! Ushbu bo'limda yuqori darajadagi notiqlik va tahliliy yozuvning uch ustuni birlashtiriladi:
+1. **Correlative Double Comparatives**: O'zbek tilidagi *"Qanchalik ko'p o'qisangiz, shunchalik ravon gapirasiz"* qolipi ingliz tilida **The + qiyosiy daraja + S + V, the + qiyosiy daraja + S + V** shaklida yasaladi: *"The more deeply you study, the more fluently you will speak."*
+2. **Concession-Rebuttal Architecture**: Kuchli argument qurish uchun avval raqib fikri qisman tan olinadi (**While it is true that... / Granted, ... / Admittedly, ...**), so'ngra asosiy ustun fikr (**nevertheless, the benefits far outweigh the drawbacks**) keltiriladi.
+3. **Epistemic Intensifiers**: **may well + V1** ("katta ehtimol bilan...").`,
+    patterns: [
+      { form: 'Double Comparative (Qanchalik..., shunchalik...)', formula: 'The + comparative (+ S + V), the + comparative (+ S + V)', example: 'The simpler a system is, the more reliable it is.', uz: 'Tizim qanchalik sodda bo\'lsa, u shunchalik ishonchli bo\'ladi.' },
+      { form: 'Concession & Counter-Argument', formula: 'While it is true that + Clause 1, + Main Argument (outweigh)', example: 'While mastering a language requires perseverance, the lifelong opportunities far outweigh the effort.', uz: 'Tilni egallash matonat talab qilishi haqiqat bo\'lsa-da, umrbod ochiladigan imkoniyatlar mehnatdan ancha ustun turadi.' },
+      { form: 'High-Probability Modal Idiom', formula: 'Subject + may / might / could + well + V1', example: 'This breakthrough may well transform renewable energy storage.', uz: 'Ushbu kashfiyot katta ehtimol bilan qayta tiklanuvchi energiyani saqlashni tubdan o\'zgartirishi mumkin.' },
+    ],
+    commonMistakes: [
+      { wrong: 'As more you practice, as more confident you become.', right: 'The more you practice, the more confident you become.', explanation: '"Qanchalik..., shunchalik..." qolipi ingliz tilida har ikki qism boshida "The + comparative" bilan yasaladi.' },
+      { wrong: 'The advantages are outweighing than the disadvantages.', right: 'The advantages far outweigh the disadvantages.', explanation: '"Outweigh" (ustun kelmoq) holat fe\'li bo\'lib, "than" predlogini olmaydi (outweigh sth).' },
+    ],
+    vocab: [
+      { en: 'the more ..., the more ...', ipa: '/ðə mɔːr/', pos: 'structure', uz: 'qanchalik ..., shunchalik ...', exEn: 'The sooner we start, the sooner we will finish.', exUz: 'Qanchalik erta boshlasak, shunchalik erta tugatamiz.' },
+      { en: 'outweigh', ipa: '/ˌaʊtˈweɪ/', pos: 'verb', uz: 'ustun kelmoq / bosib ketmoq', exEn: 'The long-term benefits far outweigh the initial costs.', exUz: 'Uzoq muddatli foydalar dastlabki xarajatlardan ancha ustun turadi.' },
+      { en: 'paramount', ipa: '/ˈpærəmaʊnt/', pos: 'adj', uz: 'eng oliy / ustuvor ahamiyatga ega', exEn: 'User security is of paramount importance.', exUz: 'Foydalanuvchi xavfsizligi eng ustuvor ahamiyatga ega.' },
+      { en: 'foster / cultivate', ipa: '/ˈfɒstər/', pos: 'verb', uz: 'rivojlantirmoq / rag\'batlantirmoq', exEn: 'Exchange programs foster mutual understanding.', exUz: 'Almashinuv dasturlari o\'zaro tushunishni mustahkamlaydi.' },
+      { en: 'mitigate / alleviate', ipa: '/ˈmɪtɪɡeɪt/', pos: 'verb', uz: 'yumshatmoq / xavfini kamaytirmoq', exEn: 'Planting saxaul trees helps mitigate dust storms.', exUz: 'Saksovul ekish chang bo\'ronlarini yumshatishga yordam beradi.' },
+      { en: 'indispensable', ipa: '/ˌɪndɪˈspensəbl/', pos: 'adj', uz: 'beqiyos zarur / o\'rnini bosib bo\'lmas', exEn: 'English has become an indispensable tool for engineers.', exUz: 'Ingliz tili muhandislar uchun ajralmas vositaga aylandi.' },
+      { en: 'milestone / watershed', ipa: '/ˈmaɪlstəʊn/', pos: 'noun', uz: 'muhim tarixiy bosqich / burilish nuqtasi', exEn: 'Reaching C1 is a major milestone in your journey.', exUz: 'C1 darajasiga chiqish — sayohatingizdagi ulkan bosqichdir.' },
+      { en: 'articulate', ipa: '/ɑːˈtɪkjuleɪt/', pos: 'verb/adj', uz: 'fikrini aniq va ravon ifodalamoq', exEn: 'She articulated her vision with remarkable clarity.', exUz: 'U o\'z qarashlarini ajoyib aniqlik bilan ifodalab berdi.' },
+      { en: 'perseverance', ipa: '/ˌpɜːsɪˈvɪərəns/', pos: 'noun', uz: 'matonat / sabot / qat\'iyat', exEn: 'Success in language learning comes from perseverance.', exUz: 'Til o\'rganishdagi muvaffaqiyat matonat orqali keladi.' },
+      { en: 'bridge the gap', ipa: '/brɪdʒ ðə ɡæp/', pos: 'idiom', uz: 'tafovutni yo\'qotmoq / o\'rtada ko\'prik bo\'lmoq', exEn: 'Education bridges the gap between potential and achievement.', exUz: 'Ta\'lim salohiyat va yutuq o\'rtasidagi ko\'prikdir.' },
+      { en: 'granted / admittedly', ipa: '/ˈɡrɑːntɪd/', pos: 'adv', uz: 'to\'g\'ri, tan olish kerakki...', exEn: 'Granted, the system is complex, but it is extremely fast.', exUz: 'To\'g\'ri, tizim murakkab, ammo u nihoyatda tez ishlaydi.' },
+      { en: 'may well (+ V1)', ipa: '/meɪ wel/', pos: 'phrase', uz: 'katta ehtimol bilan ...ishi mumkin', exEn: 'This decision may well define the next decade.', exUz: 'Ushbu qaror katta ehtimol bilan keyingi o\'n yillikni belgilab berishi mumkin.' },
+    ],
+    wbUzToEn: {
+      prompt: '«Chet tilini kontekstda qanchalik chuqur o\'rgansangiz, fikrlaringizni shunchalik ravon va ishonch bilan ifodalaysiz.»',
+      answer: 'The more deeply you study a foreign language in context the more fluently and confidently you will articulate your ideas',
+      distractors: ['As', 'most', 'fluent', 'articulated'],
+    },
+    wbEnToUz: {
+      prompt: '«While it is true that mastering a language requires perseverance, the lifelong opportunities far outweigh the effort.»',
+      answer: 'Tilni mukammal egallash matonat talab qilishi haqiqat bo\'lsa-da umrbod ochiladigan imkoniyatlar sarflangan mehnatdan ancha ustun turadi',
+      distractors: ['kamroq', 'oson', 'vaqtinchalik', 'engillik'],
+    },
+    fillBlanks: [
+      {
+        prompt: '___ (The sooner / As soon) we address these infrastructure bottlenecks, ___ (the more / more) competitive our exports will become.',
+        answer: 'The sooner, the more',
+        options: ['The sooner, the more', 'As soon, the most', 'Sooner, more', 'The soonest, the most'],
+        hint: 'Qo\'sh qiyosiy qurilma: The + comparative ..., the + comparative ...',
+      },
+      {
+        prompt: 'Given the rapid pace of innovation, autonomous logistics ___ (may well / well may) become standard within a decade.',
+        answer: 'may well',
+        options: ['may well', 'well may', 'can well to', 'must well'],
+        hint: '"may well + V1" — "katta ehtimol bilan ...ishi mumkin" C1 modal iborasi.',
+      },
+    ],
+    listen: {
+      text: 'Not only has your perseverance bridged the linguistic gap, but it has also opened the door to global communication.',
+      uz: 'Sizning matonatingiz nafaqat til tafovutini bartaraf etdi, balki global muloqot eshigini ham ochdi.',
+      focus: '"Not only has your perseverance bridged..." — C1 yakuniy tabrik va inversiya.',
+    },
+    transform: {
+      sourcePrompt: 'Gapni "The simpler..., the more..." qo\'sh qiyosiy qolipi bilan qayta yozing: «If a system is simpler, it is more reliable.»',
+      targetAnswer: 'The simpler a system is the more reliable it is',
+      words: ['The', 'simpler', 'a', 'system', 'is', 'the', 'more', 'reliable', 'it', 'is', 'If', 'most', 'as'],
+      explanation: '"If a system is simpler..." shart gapi "The simpler a system is, the more reliable it is" qolipiga o\'giriladi.',
+    },
+    boss: {
+      title: '7-Bo\'lim Yakuniy Boss Sinovi: Champion (CEFR C1.2 Mastery)',
+      uz1: '«Sifat borasida hech qachon qo\'l uchida ish qilmasligimiz shart va har bir foydalanuvchi ma\'lumoti shaffof himoyalanishi o\'ta zarurdir.»',
+      en1: 'Never must we cut corners on quality and it is imperative that every app user\'s data be transparently protected',
+      distractors1: ['we must', 'is', 'are', 'edges'],
+      uz2: '«Ilovani nashr qilishimiz bilanoq uning tezligi eski versiyanikidan o\'zib ketdi va u ishdan chiqmas deb umid qilaman.»',
+      en2: 'No sooner had we published the app than its speed surpassed that of the old version and I hope it will not fail',
+      distractors2: ['when', 'those', 'we had', 'don\'t'],
+      fillPrompt: '___ (Had / If) you not given up, you would know that ___ (the more / as more) you practice, ___ (the more / more) fluent you become — ___ (should / were) you need help, just ask!',
+      fillAnswer: 'Had, the more, the more, should',
+      fillOptions: ['Had, the more, the more, should', 'If, the more, more, were', 'Were, most, most, had', 'Had, as more, the more, if'],
+      fillHint: '3-shart inversiyasi: "Had you not..."; Qo\'sh qiyosiy: "the more..., the more..."; 1-shart inversiyasi: "should you need".',
+    },
+  }),
+];
+
+// ============================================================================
+// 8 MASTER CURRICULUM SECTIONS METADATA (CEFR A0 TO C1)
+// ============================================================================
+export const ENGLISH_SECTIONS = [
+  {
+    id: 'sec-1',
+    num: 1,
+    name: 'Rookie (Boshlovchi)',
+    cefr: 'A0 — A1.1',
+    unitRange: [1, 6],
+    color: 'emerald',
+    description: 'SVO so\'z tartibi, "to be", ko\'rsatish va egalik olmoshlari, otlarning ko\'pligi, Present Simple hamda savol so\'zlar.',
+  },
+  {
+    id: 'sec-2',
+    num: 2,
+    name: 'Explorer (Tadqiqotchi)',
+    cefr: 'A1.2',
+    unitRange: [7, 12],
+    color: 'teal',
+    description: 'There is/are, sanaladigan va sanalmaydigan otlar, vaqt/o\'rin predloglari, Can/Can\'t, Present Continuous va sifat darajalari.',
+  },
+  {
+    id: 'sec-3',
+    num: 3,
+    name: 'Traveler (Sayohatchi)',
+    cefr: 'A2.1 — A2.2',
+    unitRange: [13, 18],
+    color: 'blue',
+    description: 'Past Simple (Regular & Irregular), kelasi zamon shakllari, modal fe\'llar, Past Continuous va 0/1-tur shart gaplar.',
+  },
+  {
+    id: 'sec-4',
+    num: 4,
+    name: 'Trailblazer (Yo\'lboshchi)',
+    cefr: 'B1.1',
+    unitRange: [19, 24],
+    color: 'violet',
+    description: 'Present Perfect (for/since), Gerund vs Infinitive, aniqlovchi ergash gaplar, Majhul nisbat (Passive), Past Perfect va artikllar tizimi.',
+  },
+  {
+    id: 'sec-5',
+    num: 5,
+    name: 'Navigator (Sardor)',
+    cefr: 'B1.2 — B1+',
+    unitRange: [25, 30],
+    color: 'cyan',
+    description: 'Second Conditional, Reported Speech (o\'zlashtirma gap), taxmin modal fe\'llari, Phrasal Verbs, Causative va Future Continuous/Perfect.',
+  },
+  {
+    id: 'sec-6',
+    num: 6,
+    name: 'Scholar (Olim)',
+    cefr: 'B2.1 — B2.2',
+    unitRange: [31, 36],
+    color: 'rose',
+    description: 'Third & Mixed Conditionals, Impersonal Passive, Participle Clauses, Cleft Sentences (urg\'uli gaplar), rasmiy bog\'lovchilar va kollokatsiyalar.',
+  },
+  {
+    id: 'sec-7',
+    num: 7,
+    name: 'Champion (Chempion)',
+    cefr: 'C1.1 — C1.2',
+    unitRange: [37, 42],
+    color: 'amber',
+    description: 'Uslubiy inversiya, Subjunctive Mood, Academic Hedging & Nominalization, C1 frazeologizmlar, Cohesive Ellipsis va notiqlik san\'ati.',
+  },
+];
+
+// ============================================================================
+// PART I: 14 CONTRASTIVE UZBEK–ENGLISH STRUCTURAL SHIFTS MATRIX (PDF PAGES 4-5)
+// ============================================================================
+export const CONTRASTIVE_MATRIX_14 = [
+  {
+    id: 1,
+    feature: 'Asosiy So\'z Tartibi (Word Order)',
+    uzbek: 'SOV (Ega + To\'ldiruvchi + Kesim): «Men kitob o\'qiyman.» Fe\'l har doim gap oxirida turadi.',
+    english: 'SVO (Subject + Verb + Object): «I read a book.» Fe\'l egadan darhol keyin (2-o\'rinda) keladi.',
+    trap: '✗ I a book read. → ✓ I read a book.',
+  },
+  {
+    id: 2,
+    feature: 'Bog\'lama Fe\'l (Copula "To Be")',
+    uzbek: 'Hozirgi zamonda tushib qoladi: «Men talabaman», «U shifokor».',
+    english: 'Har doim am / is / are qatnashishi shart: «I am a student», «She is a doctor».',
+    trap: '✗ She doctor. → ✓ She is a doctor.',
+  },
+  {
+    id: 3,
+    feature: 'Artikllar Tizimi (Articles)',
+    uzbek: 'Grammatik artikl mavjud emas; noaniqlik "bir" so\'zi, aniqlik esa "-ni" tushumi bilan beriladi.',
+    english: 'Birlikdagi har bir sanaladigan ot oldida a / an / the yoki egalik olmoshi turishi shart.',
+    trap: '✗ I bought laptop. → ✓ I bought a laptop.',
+  },
+  {
+    id: 4,
+    feature: 'Jins Kategoriyasi (Pronoun Gender)',
+    uzbek: '3-shaxs birlikda bitta "U" olmoshi ham erkak, ham ayol, ham jonsiz narsaga ishlatiladi.',
+    english: 'He (his) — erkak, She (her) — ayol, It (its) — narsa/hayvon qat\'iy farqlanadi.',
+    trap: '✗ My brother loves her mother. → ✓ My brother loves his mother.',
+  },
+  {
+    id: 5,
+    feature: 'Kelishik Qo\'shimchalari vs Predloglar',
+    uzbek: '6 ta kelishik otning oxiriga qo\'shiladi (agglyutinativ): «maktab-ga», «Toshkent-da», «qalam bilan».',
+    english: 'Predloglar otning OLDIGA qo\'yiladi (analitik): «to school», «in Tashkent», «with a pen».',
+    trap: '✗ I went school-to. → ✓ I went to school.',
+  },
+  {
+    id: 6,
+    feature: 'So\'roq Gap Qurilishi (Questions)',
+    uzbek: 'So\'z tartibi o\'zgarmaydi, faqat "-mi" yuklamasi qo\'shiladi: «Siz inglizcha gapirasizmi?»',
+    english: 'Yordamchi fe\'l (Do/Does/Did/Are/Have/Will) egadan OLDINGA chiqadi: «Do you speak English?»',
+    trap: '✗ You speak English? → ✓ Do you speak English?',
+  },
+  {
+    id: 7,
+    feature: 'Sonlardan Keyin Ko\'plik (Plural after Numbers)',
+    uzbek: 'Sondan keyin ot birlikda qoladi: «besh kitob», «ikki talaba».',
+    english: '1 dan katta har qanday sondan keyin otga -s/-es (yoki irregular plural) qo\'shilishi shart: «five books».',
+    trap: '✗ I have three child. → ✓ I have three children.',
+  },
+  {
+    id: 8,
+    feature: 'Sanalmaydigan Mavhum Otlar (Uncountable Traps)',
+    uzbek: '«Maslahatlar», «ma\'lumotlar», «yangiliklar», «mebellar» ko\'plikda ishlatilaveradi.',
+    english: 'advice, information, news, furniture, equipment, work, progress — faqat BIRLIKDA va "a/an" siz!',
+    trap: '✗ Give me an advice. → ✓ Give me a piece of advice / some advice.',
+  },
+  {
+    id: 9,
+    feature: 'Sifatdosh Ergash Gap (Relative Clauses)',
+    uzbek: 'Aniqlovchi otdan OLDIN keladi: «[Kecha men sotib olgan] kitob».',
+    english: 'Relative Clause otdan KEYIN keladi: «The book [that I bought yesterday]».',
+    trap: '✗ Yesterday I bought book is good. → ✓ The book that I bought yesterday is good.',
+  },
+  {
+    id: 10,
+    feature: 'Davomiylik Zamonlari (For / Since)',
+    uzbek: '«2020-yildan beri shu yerda ishlayman» — hozirgi zamon fe\'li ishlatiladi.',
+    english: 'O\'tmishda boshlanib hozirgacha davom etgan holat uchun Present Perfect (have/has V3/been V-ing) shart.',
+    trap: '✗ I work here since 2020. → ✓ I have worked here since 2020.',
+  },
+  {
+    id: 11,
+    feature: 'Qo\'sh Inkor Taqiqi (No Double Negatives)',
+    uzbek: '«Hech kim hech narsa demadi» — bo\'lishsiz fe\'l + inkor olmosh birga keladi.',
+    english: 'Bitta gapda faqat BITTA inkor bo\'lishi mumkin: «Nobody said anything» yoki «They didn\'t say anything».',
+    trap: '✗ I didn\'t tell nobody. → ✓ I didn\'t tell anybody. / I told nobody.',
+  },
+  {
+    id: 12,
+    feature: 'Vaqt va Shart Ergash Gaplarda Kelasi Zamon',
+    uzbek: '«U kelganda...», «Agar yomg\'ir yog\'sa...» — kelajak ma\'nosini beradi.',
+    english: 'if, when, as soon as, until, before, after, by the time dan keyin "will" emas, Present Simple ishlatiladi.',
+    trap: '✗ When he will arrive, call me. → ✓ When he arrives, call me.',
+  },
+  {
+    id: 13,
+    feature: 'Orttirma Nisbat (Causative Service)',
+    uzbek: '«Sochimni oldirdim», «Mashinamni tuzattirdim» (-tir/-dir qo\'shimchasi).',
+    english: 'Usta xizmatidan foydalanganda: have / get + Object + V3 («I had my hair cut», «I got my car repaired»).',
+    trap: '✗ I cut my hair at the barber\'s. → ✓ I had my hair cut at the barber\'s.',
+  },
+  {
+    id: 14,
+    feature: 'O\'zlashtirma So\'roq va Zamon Moslashuvi',
+    uzbek: '«U qayerda yashashimni so\'radi» — fe\'l harakat nomi (-sh) ga aylanadi.',
+    english: 'Zamon bir pog\'ona o\'tmishga suriladi va darak tartibi saqlanadi: «He asked me where I lived».',
+    trap: '✗ He asked me where did I live. → ✓ He asked me where I lived.',
+  },
+];
+
+// ============================================================================
+// APPENDIX C: TOP 50 ESSENTIAL IRREGULAR VERBS TABLE (PDF PAGES 138-140)
+// ============================================================================
+export const IRREGULAR_VERBS_50 = [
+  { num: 1, v1: 'be', v2: 'was / were', v3: 'been', ipa: '/biː/ - /wɒz, wɜːr/ - /biːn/', uz: 'bo\'lmoq' },
+  { num: 2, v1: 'become', v2: 'became', v3: 'become', ipa: '/bɪˈkʌm/ - /bɪˈkeɪm/ - /bɪˈkʌm/', uz: 'bo\'lmoq / aylanmoq' },
+  { num: 3, v1: 'begin', v2: 'began', v3: 'begun', ipa: '/bɪˈɡɪn/ - /bɪˈɡæn/ - /bɪˈɡʌn/', uz: 'boshlamoq' },
+  { num: 4, v1: 'break', v2: 'broke', v3: 'broken', ipa: '/breɪk/ - /brəʊk/ - /ˈbrəʊkən/', uz: 'sindirmoq / buzmoq' },
+  { num: 5, v1: 'bring', v2: 'brought', v3: 'brought', ipa: '/brɪŋ/ - /brɔːt/ - /brɔːt/', uz: 'olib kelmoq' },
+  { num: 6, v1: 'build', v2: 'built', v3: 'built', ipa: '/bɪld/ - /bɪlt/ - /bɪlt/', uz: 'qurmoq' },
+  { num: 7, v1: 'buy', v2: 'bought', v3: 'bought', ipa: '/baɪ/ - /bɔːt/ - /bɔːt/', uz: 'sotib olmoq' },
+  { num: 8, v1: 'catch', v2: 'caught', v3: 'caught', ipa: '/kætʃ/ - /kɔːt/ - /kɔːt/', uz: 'tutmoq / ulgurmoq' },
+  { num: 9, v1: 'choose', v2: 'chose', v3: 'chosen', ipa: '/tʃuːz/ - /tʃəʊz/ - /ˈtʃəʊzn/', uz: 'tanlamoq' },
+  { num: 10, v1: 'come', v2: 'came', v3: 'come', ipa: '/kʌm/ - /keɪm/ - /kʌm/', uz: 'kelmoq' },
+  { num: 11, v1: 'cost', v2: 'cost', v3: 'cost', ipa: '/kɒst/ - /kɒst/ - /kɒst/', uz: 'turmoq (narx)' },
+  { num: 12, v1: 'cut', v2: 'cut', v3: 'cut', ipa: '/kʌt/ - /kʌt/ - /kʌt/', uz: 'kesmoq' },
+  { num: 13, v1: 'do', v2: 'did', v3: 'done', ipa: '/duː/ - /dɪd/ - /dʌn/', uz: 'qilmoq / bajarmoq' },
+  { num: 14, v1: 'drink', v2: 'drank', v3: 'drunk', ipa: '/drɪŋk/ - /dræŋk/ - /drʌŋk/', uz: 'ichmoq' },
+  { num: 15, v1: 'drive', v2: 'drove', v3: 'driven', ipa: '/draɪv/ - /drəʊv/ - /ˈdrɪvn/', uz: 'haydamoq (mashina)' },
+  { num: 16, v1: 'eat', v2: 'ate', v3: 'eaten', ipa: '/iːt/ - /eɪt/ - /ˈiːtn/', uz: 'yemoq' },
+  { num: 17, v1: 'fall', v2: 'fell', v3: 'fallen', ipa: '/fɔːl/ - /fel/ - /ˈfɔːlən/', uz: 'yiqilmoq / tushmoq' },
+  { num: 18, v1: 'feel', v2: 'felt', v3: 'felt', ipa: '/fiːl/ - /felt/ - /felt/', uz: 'his qilmoq' },
+  { num: 19, v1: 'find', v2: 'found', v3: 'found', ipa: '/faɪnd/ - /faʊnd/ - /faʊnd/', uz: 'topmoq' },
+  { num: 20, v1: 'fly', v2: 'flew', v3: 'flown', ipa: '/flaɪ/ - /fluː/ - /fləʊn/', uz: 'uchmoq' },
+  { num: 21, v1: 'forget', v2: 'forgot', v3: 'forgotten', ipa: '/fəˈɡet/ - /fəˈɡɒt/ - /fəˈɡɒtn/', uz: 'unutmoq' },
+  { num: 22, v1: 'get', v2: 'got', v3: 'got / gotten', ipa: '/ɡet/ - /ɡɒt/ - /ˈɡɒtn/', uz: 'olmoq / yetmoq' },
+  { num: 23, v1: 'give', v2: 'gave', v3: 'given', ipa: '/ɡɪv/ - /ɡeɪv/ - /ˈɡɪvn/', uz: 'bermoq' },
+  { num: 24, v1: 'go', v2: 'went', v3: 'gone', ipa: '/ɡəʊ/ - /went/ - /ɡɒn/', uz: 'bormoq' },
+  { num: 25, v1: 'grow', v2: 'grew', v3: 'grown', ipa: '/ɡrəʊ/ - /ɡruː/ - /ɡrəʊn/', uz: 'o\'smoq / yetishtirmoq' },
+  { num: 26, v1: 'have', v2: 'had', v3: 'had', ipa: '/hæv/ - /hæd/ - /hæd/', uz: 'ega bo\'lmoq' },
+  { num: 27, v1: 'hear', v2: 'heard', v3: 'heard', ipa: '/hɪər/ - /hɜːd/ - /hɜːd/', uz: 'eshitmoq' },
+  { num: 28, v1: 'keep', v2: 'kept', v3: 'kept', ipa: '/kiːp/ - /kept/ - /kept/', uz: 'saqlamoq / davom etmoq' },
+  { num: 29, v1: 'know', v2: 'knew', v3: 'known', ipa: '/nəʊ/ - /njuː/ - /nəʊn/', uz: 'bilmoq / tanimoq' },
+  { num: 30, v1: 'leave', v2: 'left', v3: 'left', ipa: '/liːv/ - /left/ - /left/', uz: 'ketmoq / qoldirmoq' },
+  { num: 31, v1: 'lose', v2: 'lost', v3: 'lost', ipa: '/luːz/ - /lɒst/ - /lɒst/', uz: 'yo\'qotmoq / yutqazmoq' },
+  { num: 32, v1: 'make', v2: 'made', v3: 'made', ipa: '/meɪk/ - /meɪd/ - /meɪd/', uz: 'yasamoq / qilmoq' },
+  { num: 33, v1: 'meet', v2: 'met', v3: 'met', ipa: '/miːt/ - /met/ - /met/', uz: 'uchrashmoq / tanishmoq' },
+  { num: 34, v1: 'pay', v2: 'paid', v3: 'paid', ipa: '/peɪ/ - /peɪd/ - /peɪd/', uz: 'to\'lamoq' },
+  { num: 35, v1: 'put', v2: 'put', v3: 'put', ipa: '/pʊt/ - /pʊt/ - /pʊt/', uz: 'qo\'ymoq' },
+  { num: 36, v1: 'read', v2: 'read', v3: 'read', ipa: '/riːd/ - /red/ - /red/', uz: 'o\'qimoq' },
+  { num: 37, v1: 'run', v2: 'ran', v3: 'run', ipa: '/rʌn/ - /ræn/ - /rʌn/', uz: 'yugurmoq / boshqarmoq' },
+  { num: 38, v1: 'say', v2: 'said', v3: 'said', ipa: '/seɪ/ - /sed/ - /sed/', uz: 'aytmoq / demoq' },
+  { num: 39, v1: 'see', v2: 'saw', v3: 'seen', ipa: '/siː/ - /sɔː/ - /siːn/', uz: 'ko\'rmoq' },
+  { num: 40, v1: 'sell', v2: 'sold', v3: 'sold', ipa: '/sel/ - /səʊld/ - /səʊld/', uz: 'sotmoq' },
+  { num: 41, v1: 'send', v2: 'sent', v3: 'sent', ipa: '/send/ - /sent/ - /sent/', uz: 'jo\'natmoq / yubormoq' },
+  { num: 42, v1: 'sit', v2: 'sat', v3: 'sat', ipa: '/sɪt/ - /sæt/ - /sæt/', uz: 'o\'tirmoq' },
+  { num: 43, v1: 'sleep', v2: 'slept', v3: 'slept', ipa: '/sliːp/ - /slept/ - /slept/', uz: 'uxlamoq' },
+  { num: 44, v1: 'speak', v2: 'spoke', v3: 'spoken', ipa: '/spiːk/ - /spəʊk/ - /ˈspəʊkən/', uz: 'gapirmoq' },
+  { num: 45, v1: 'spend', v2: 'spent', v3: 'spent', ipa: '/spend/ - /spent/ - /spent/', uz: 'sarflamoq / o\'tkazmoq' },
+  { num: 46, v1: 'take', v2: 'took', v3: 'taken', ipa: '/teɪk/ - /tʊk/ - /ˈteɪkən/', uz: 'olmoq / olib bormoq' },
+  { num: 47, v1: 'teach', v2: 'taught', v3: 'taught', ipa: '/tiːtʃ/ - /tɔːt/ - /tɔːt/', uz: 'o\'qitmoq / o\'rgatmoq' },
+  { num: 48, v1: 'tell', v2: 'told', v3: 'told', ipa: '/tel/ - /təʊld/ - /təʊld/', uz: 'aytib bermoq' },
+  { num: 49, v1: 'think', v2: 'thought', v3: 'thought', ipa: '/θɪŋk/ - /θɔːt/ - /θɔːt/', uz: 'o\'ylamoq' },
+  { num: 50, v1: 'write', v2: 'wrote', v3: 'written', ipa: '/raɪt/ - /rəʊt/ - /ˈrɪtn/', uz: 'yozmoq' },
+];
