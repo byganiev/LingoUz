@@ -143,6 +143,11 @@ export const PAYMENT_METHODS = [
 ];
 
 export const PROMO_CODES = {
+  UZBEK10: {
+    code: 'UZBEK10',
+    discountPercent: 10,
+    label: '10% milliy chegirma faollashtirildi',
+  },
   LINGO20: {
     code: 'LINGO20',
     discountPercent: 20,

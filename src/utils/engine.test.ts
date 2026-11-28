@@ -278,6 +278,10 @@ test('resolveServerCatalogItem enforces server-side pricing for subscriptions, g
   assert.ok(superMonthlyPromo);
   assert.equal(superMonthlyPromo.amountUzs, 31200); // 39000 * 0.8
 
+  const familyYearlyUzbek10 = resolveServerCatalogItem('family', 'yearly', 'UZBEK10');
+  assert.ok(familyYearlyUzbek10);
+  assert.equal(familyYearlyUzbek10.amountUzs, 529200); // 588000 * 0.9
+
   const gemPack750 = resolveServerCatalogItem('gems-750');
   assert.ok(gemPack750);
   assert.equal(gemPack750.itemType, 'gems');

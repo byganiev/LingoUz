@@ -99,8 +99,10 @@ export default function App() {
   const [activeStory, setActiveStory] = useState<any | null>(null);
   const [storeOpen, setStoreOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [storeInitialTab, setStoreInitialTab] = useState('plans');
   const [storeInitialPlan, setStoreInitialPlan] = useState('super');
   const [storeInitialCycle, setStoreInitialCycle] = useState('yearly');
+  const [storeInitialGemPack, setStoreInitialGemPack] = useState<string | null>(null);
 
   // Sync dark mode class on <html> and persist preference key for flash-free index.html boot
   useEffect(() => {
@@ -569,8 +571,10 @@ export default function App() {
         activePlanId={activePlanId}
         streakFreezeOwned={streakFreezeOwned}
         script={script}
+        initialTab={storeInitialTab}
         initialSelectedPlan={storeInitialPlan}
         initialBillingCycle={storeInitialCycle}
+        initialSelectedGemPack={storeInitialGemPack}
         transactions={transactions}
         onRefillHearts={(cost: number) => {
           setGems((g) => Math.max(0, g - cost));
@@ -775,6 +779,8 @@ export default function App() {
                 streakFreezeOwned={streakFreezeOwned}
                 doubleOrNothingActive={doubleOrNothingActive}
                 script={script}
+                transactions={transactions}
+                userId={authUserId}
                 onBuyStreakFreeze={(cost: number) => {
                   setGems((g) => Math.max(0, g - cost));
                   setStreakFreezeOwned(true);
@@ -788,7 +794,21 @@ export default function App() {
                   setHearts(5);
                   setLastHeartLostAt(null);
                 }}
-                onOpenBillingTerminal={() => setStoreOpen(true)}
+                onSelectGemPack={(packId: string) => {
+                  setStoreInitialTab('gems');
+                  setStoreInitialGemPack(packId);
+                  setStoreOpen(true);
+                }}
+                onOpenBillingTerminal={(opts?: {
+                  tab?: string;
+                  planId?: string;
+                  gemPackId?: string;
+                }) => {
+                  setStoreInitialTab(opts?.tab || 'plans');
+                  if (opts?.planId) setStoreInitialPlan(opts.planId);
+                  setStoreInitialGemPack(opts?.gemPackId || null);
+                  setStoreOpen(true);
+                }}
               />
             )}
 
